@@ -90,8 +90,9 @@ The repo has two jobs:
 - **Announcement email:** `planning/2026-11-23_email_drafts.md` holds Kevin's short version (he
   prefers it bare-bones; don't pad it), updated 2026-11-25 with the confirmed time, a MyNevada
   old-name note and the draft website link. It also holds the earlier note to Todd and Connor (sent;
-  asked for feedback and their GitHub usernames). Kevin sends email himself from Outlook. Connor and
-  Todd will help spread the word.
+  asked for feedback and their GitHub usernames). Kevin sends email himself from Outlook. On
+  2026-11-25 Kevin sent Todd and Connor his (possibly) final version for a last check, proposing
+  that Todd share it with NRES faculty/grads, Kevin with EECB/Geography, and Connor with Anthropology.
 - **Website (live since 2026-11-23):** https://kevintshoemaker.github.io/Causal-Inference/. An
   R Markdown site in `docs/`, modeled at Kevin's request on his NRES 746 and NRES 470 sites (flatly
   theme, `_site.yml` navbar), not Quarto. Structure:
