@@ -81,8 +81,12 @@ The repo has two jobs:
   "Forest/range management") and lists only Kevin as instructor. The name change is in progress, but
   no one knows when it will show; student-facing messages should say to enroll anyway.
 - Meeting time (confirmed 2026-11-25): **Tuesdays 1:30 to 3:30 PM**; room still TBD.
-  Office hours are by appointment. Still open: the room and whether enrollment
-  needs instructor/department permission.
+  Office hours are by appointment. Still open: the room.
+- Enrollment permission (2026-11-30): Kevin, Todd and Connor agreed to drop the permission
+  requirement, and Kevin believes he has changed the MyNevada setting so students can enroll
+  without it (not yet confirmed by a student enrolling). Todd wants expectations and necessary
+  background covered on the first day of class, or when students reach out. Todd also approved
+  the schedule and sharing the announcement widely; Connor will share it with Anthropology.
 - Schedule dates (from UNR's Spring 2027 academic calendar, unr.edu/admissions/records/academic-calendar):
   15 Tuesday meetings, Week 1 = Jan 19 through Week 15 = May 4 (final presentations). No class
   Mar 23 (spring break, Mar 20–28); the doc's schedule table has a spring-break row between Weeks 9
