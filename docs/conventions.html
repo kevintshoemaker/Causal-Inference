@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="NRES 701A" />
+
+
+<title>DAG and notation conventions</title>
+
+<script src="site_libs/header-attrs-2.29/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">NRES 701A</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Schedule
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="schedule.html">Course Schedule</a>
+    </li>
+    <li>
+      <a href="Syllabus.pdf">Syllabus (PDF)</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Lectures
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="week01.html">Week 1: Why causality?</a>
+    </li>
+    <li>
+      <a href="lectures.html#week2">Week 2: What is a cause?</a>
+    </li>
+    <li>
+      <a href="lectures.html#week3">Week 3: Causal models and graphs</a>
+    </li>
+    <li>
+      <a href="lectures.html#week4">Week 4: Confounding and the smoking debate</a>
+    </li>
+    <li>
+      <a href="lectures.html#week5">Week 5: Back-door criterion, colliders and the do-operator</a>
+    </li>
+    <li>
+      <a href="lectures.html#week6">Week 6: Two frameworks and mediation</a>
+    </li>
+    <li>
+      <a href="lectures.html#week7">Week 7: Experiments and quasi-experiments</a>
+    </li>
+    <li>
+      <a href="lectures.html#week8">Week 8: Observational data and unmeasured confounders</a>
+    </li>
+    <li>
+      <a href="lectures.html#week9">Week 9: Path analysis and structural equation models</a>
+    </li>
+    <li>
+      <a href="lectures.html#week10">Week 10: Time series and dynamical systems</a>
+    </li>
+    <li>
+      <a href="lectures.html#week11">Week 11: Complexity and stability</a>
+    </li>
+    <li>
+      <a href="lectures.html#week12">Week 12: Feedback, networks and systems thinking</a>
+    </li>
+    <li>
+      <a href="lectures.html#week13">Week 13: Synthesis: from DAG to study design</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="Links.html">Links</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">DAG and notation conventions</h1>
+<h4 class="author">NRES 701A</h4>
+<h4 class="date">Spring 2027</h4>
+
+</div>
+
+
+<p>This page lists the symbols and notation we use all semester, in
+lectures, exercises, the figures on this site and your own DAGs. You can
+draw all of them with a pencil.</p>
+<p>Each item is tagged with the week we teach it, so early in the
+semester much of this page won’t make sense yet. Come back to it as the
+course goes on.</p>
+<p><a href="#ai-use">How this page was made</a></p>
+<div id="the-short-version" class="section level1">
+<h1>The short version</h1>
+<table>
+<colgroup>
+<col width="46%" />
+<col width="46%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Element</th>
+<th>How we draw or write it</th>
+<th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Observed (measured) variable</td>
+<td>A bare label, no shape</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>Direct causal effect</td>
+<td>An arrow, from cause to effect</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>Layout</td>
+<td>Causes on the left, effects on the right</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>Feedback loop</td>
+<td>Unrolled over time, with time subscripts: X<sub>t</sub> →
+Y<sub>t+1</sub></td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>Error term</td>
+<td>Usually left out; drawn as ε<sub>Y</sub> → Y only when we need
+it</td>
+<td>3–4</td>
+</tr>
+<tr class="even">
+<td>Unmeasured variable</td>
+<td><strong>Circled</strong>, usually named U</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>Variable we condition on (adjust for, select on)</td>
+<td><strong>Boxed</strong></td>
+<td>4–5</td>
+</tr>
+<tr class="even">
+<td>Direction of an effect (optional)</td>
+<td><strong>+</strong> or <strong>−</strong> on the arrow;
+<strong>?</strong> if unknown</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>Effect that changes direction (optional)</td>
+<td><strong>∩</strong> (rises, then falls) or <strong>∪</strong> (falls,
+then rises) on the arrow</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>Interaction (optional)</td>
+<td>Not drawn as a symbol; write X × Z beside the outcome</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>Unmeasured common cause, shorthand</td>
+<td>A dashed two-headed arc</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>Latent construct (measured only through indicators)</td>
+<td><strong>Circled</strong>, with arrows to its measured
+indicators</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="layout" class="section level1">
+<h1>Layout</h1>
+<p><em>Week 3.</em></p>
+<p>Draw causes to the left of their effects, so that time runs left to
+right. Put the exposure (the cause we care about) on the left and the
+outcome on the right. Confounders go above the line from exposure to
+outcome, mediators go on it and colliders go below it, so a reader can
+tell each variable’s role from where it sits.</p>
+<div class="dag-figure"><svg viewBox="0 0 560 210" width="560" height="210" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 246.2 47.1 L 103.0 98.2" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow1)"/><path d="M 313.8 47.1 L 458.7 98.8" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow1)"/><path d="M 113.2 110.0 L 234.8 110.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow1)"/><path d="M 323.2 110.0 L 448.9 110.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow1)"/><path d="M 101.1 121.1 L 247.0 173.2" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow1)"/><path d="M 460.6 120.5 L 313.0 173.2" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow1)"/><text x="280.0" y="40.0" text-anchor="middle" font-size="15" fill="#2c3e50">Confounder</text><text x="70.0" y="115.0" text-anchor="middle" font-size="15" fill="#2c3e50">Exposure</text><text x="280.0" y="115.0" text-anchor="middle" font-size="15" fill="#2c3e50">Mediator</text><text x="490.0" y="115.0" text-anchor="middle" font-size="15" fill="#2c3e50">Outcome</text><text x="280.0" y="190.0" text-anchor="middle" font-size="15" fill="#2c3e50">Collider</text></svg></div>
+<p>In abstract examples we call the exposure X and the outcome Y. In
+applied examples we use real names.</p>
+</div>
+<div id="observed-unmeasured-and-latent-variables"
+class="section level1">
+<h1>Observed, unmeasured and latent variables</h1>
+<p><em>Observed variables: Week 3. Unmeasured variables: Week 4. Latent
+constructs: Week 9.</em></p>
+<p>Draw <strong>observed</strong> variables as bare labels. Most
+variables in a DAG are observed, and leaving them plain keeps the graph
+readable.</p>
+<p><strong>Unmeasured</strong> (unobserved) variables are circled. We
+usually call a generic unmeasured cause U. Here U might be site
+productivity, which affects both how heavily a site is grazed and how
+much plant cover it has, but which nobody measured:</p>
+<div class="dag-figure"><svg viewBox="0 0 560 175" width="560" height="175" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 262.9 49.0 L 115.8 126.4" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow2)"/><path d="M 297.1 49.0 L 441.6 125.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow2)"/><path d="M 129.1 140.0 L 412.4 140.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow2)"/><ellipse cx="280.0" cy="40.0" rx="16.1" ry="18.0" fill="white" stroke="#2c3e50" stroke-width="1.6"/><text x="280.0" y="45.0" text-anchor="middle" font-size="15" fill="#2c3e50">U</text><text x="90.0" y="145.0" text-anchor="middle" font-size="15" fill="#2c3e50">Grazing</text><text x="470.0" y="145.0" text-anchor="middle" font-size="15" fill="#2c3e50">Plant cover</text></svg></div>
+<p>Until Week 8, when we introduce a shorthand, draw every unmeasured
+common cause this way: a circled U with an arrow into each variable it
+affects.</p>
+<p>In this course <strong>latent</strong> means what it means in
+structural equation models (SEM): a construct we can measure only
+through indicators, such as body condition or social status. Draw the
+construct circled, with arrows to the things we actually measure:</p>
+<div class="dag-figure"><svg viewBox="0 0 560 185" width="560" height="185" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 192.4 84.6 L 361.2 56.5" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow3)"/><path d="M 192.4 105.4 L 385.6 137.6" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow3)"/><ellipse cx="130.0" cy="95.0" rx="70.1" ry="18.0" fill="white" stroke="#2c3e50" stroke-width="1.6"/><text x="130.0" y="100.0" text-anchor="middle" font-size="15" fill="#2c3e50">Body condition</text><text x="430.0" y="50.0" text-anchor="middle" font-size="15" fill="#2c3e50">Mass-to-length index</text><text x="430.0" y="150.0" text-anchor="middle" font-size="15" fill="#2c3e50">Fat score</text></svg></div>
+<p>The arrows point from the construct to the indicators because body
+condition causes the measurements. Adjusting for an indicator only
+partly adjusts for the construct, so a back-door path through body
+condition stays partly open.</p>
+</div>
+<div id="conditioning-the-box" class="section level1">
+<h1>Conditioning: the box</h1>
+<p><em>Confounders: Week 4. Colliders: Week 5. Mediators: Week
+6.</em></p>
+<p>A box means we <strong>condition on</strong> the variable: we include
+it as a covariate, stratify or match on it, or select data on it.
+Rainfall affects both grazing pressure and plant cover. Boxing rainfall
+means we adjust for it, as in the regression
+<code>cover ~ grazing + rainfall</code>:</p>
+<div class="dag-figure"><svg viewBox="0 0 560 175" width="560" height="175" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 250.2 55.7 L 115.8 126.4" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow4)"/><path d="M 309.8 55.7 L 441.6 125.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow4)"/><path d="M 129.1 140.0 L 412.4 140.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow4)"/><rect x="236.8" y="24.0" width="86.4" height="32.0" fill="white" stroke="#2c3e50" stroke-width="1.6"/><text x="280.0" y="45.0" text-anchor="middle" font-size="15" fill="#2c3e50">Rainfall</text><text x="90.0" y="145.0" text-anchor="middle" font-size="15" fill="#2c3e50">Grazing</text><text x="470.0" y="145.0" text-anchor="middle" font-size="15" fill="#2c3e50">Plant cover</text></svg></div>
+<p>Conditioning on a confounder closes a back-door path, but
+conditioning on a <strong>collider</strong> opens one. Suppose large
+archaeological sites and sites near roads are both more likely to be
+recorded. If we analyze only recorded sites (selection is conditioning),
+site size and distance to the nearest road become associated, even
+though neither causes the other:</p>
+<div class="dag-figure"><svg viewBox="0 0 560 180" width="560" height="180" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 133.6 58.9 L 247.8 126.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow5)"/><path d="M 424.4 60.1 L 312.2 126.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow5)"/><text x="110.0" y="50.0" text-anchor="middle" font-size="15" fill="#2c3e50">Site size</text><text x="450.0" y="50.0" text-anchor="middle" font-size="15" fill="#2c3e50">Distance to road</text><rect x="216.1" y="129.0" width="127.9" height="32.0" fill="white" stroke="#2c3e50" stroke-width="1.6"/><text x="280.0" y="150.0" text-anchor="middle" font-size="15" fill="#2c3e50">Site recorded</text></svg></div>
+<p>Conditioning on a <strong>mediator</strong> blocks part of the effect
+we want. Fire raises soil nitrogen, which boosts plant growth. Adjusting
+for nitrogen (<code>growth ~ fire + nitrogen</code>) estimates only the
+direct effect of fire, the bowed arrow, not its total effect:</p>
+<div class="dag-figure"><svg viewBox="0 0 560 160" width="560" height="160" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 106.6 120.0 L 209.1 120.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow6)"/><path d="M 348.9 120.0 L 418.2 120.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow6)"/><path d="M 102.1 111.1 Q 280.0 40.0 444.9 106.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow6)"/><text x="80.0" y="125.0" text-anchor="middle" font-size="15" fill="#2c3e50">Fire</text><rect x="216.1" y="104.0" width="127.9" height="32.0" fill="white" stroke="#2c3e50" stroke-width="1.6"/><text x="280.0" y="125.0" text-anchor="middle" font-size="15" fill="#2c3e50">Soil nitrogen</text><text x="480.0" y="125.0" text-anchor="middle" font-size="15" fill="#2c3e50">Plant growth</text></svg></div>
+<p>Be careful with SEM diagrams (Week 9), where a rectangle means
+“observed” rather than “conditioned on”.</p>
+</div>
+<div id="signed-arrows-optional" class="section level1">
+<h1>Signed arrows (optional)</h1>
+<p><em>Week 4; used again in Weeks 10–12.</em></p>
+<p>You may write <strong>+</strong> or <strong>−</strong> on an arrow to
+say whether the cause increases or decreases the variable it points to,
+but you never have to. If you don’t know the sign, write
+<strong>?</strong> or leave it blank rather than guess.</p>
+<p>With signs you can work out which way confounding biases an estimate.
+Multiply the signs along a back-door path: if the product is positive,
+the naive estimate is too high; if it is negative, the estimate is too
+low.</p>
+<div class="dag-figure"><svg viewBox="0 0 560 180" width="560" height="180" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 255.1 58.1 L 115.8 131.4" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow7)"/><text x="191.0" y="110.4" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">+</text><path d="M 304.9 58.1 L 441.6 130.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow7)"/><text x="378.8" y="88.4" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">+</text><path d="M 129.1 145.0 L 412.4 145.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow7)"/><text x="270.7" y="138.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">−</text><text x="280.0" y="50.0" text-anchor="middle" font-size="15" fill="#2c3e50">Rainfall</text><text x="90.0" y="150.0" text-anchor="middle" font-size="15" fill="#2c3e50">Grazing</text><text x="470.0" y="150.0" text-anchor="middle" font-size="15" fill="#2c3e50">Plant cover</text></svg></div>
+<p>Here the back-door path Grazing ← Rainfall → Plant cover has signs
+(+)(+) = +. A regression that ignores rainfall will make grazing look
+less harmful than it really is, and possibly even beneficial.</p>
+<p>The rule assumes each effect runs in the same direction over the
+whole range of the cause, and it doesn’t work for paths opened by
+conditioning on a collider. In Weeks 10–12 we use signs again to tell
+whether a feedback loop amplifies or dampens change.</p>
+<p>Some effects rise and then fall, or the reverse. If you expect that,
+write <strong>∩</strong> (rises, then falls) or <strong>∪</strong>
+(falls, then rises) on the arrow instead of a sign. For example, the
+intermediate disturbance hypothesis predicts that plant species richness
+peaks at moderate grazing:</p>
+<div class="dag-figure"><svg viewBox="0 0 560 100" width="560" height="100" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 149.1 60.0 L 316.7 60.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow8)"/><text x="232.9" y="53.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">∩</text><text x="110.0" y="65.0" text-anchor="middle" font-size="15" fill="#2c3e50">Grazing</text><text x="420.0" y="65.0" text-anchor="middle" font-size="15" fill="#2c3e50">Plant species richness</text></svg></div>
+<p>You can’t use the sign rule on a path with a ∩ or ∪ arrow, because
+the effect has no single sign. A straight-line fit can also miss the
+effect: a symmetric hump can have a correlation near zero, so a linear
+regression, or a linear test for a missing arrow in Week 9, may wrongly
+suggest there is no effect. For that arrow, fit a curve, such as a
+quadratic term or a smooth (GAM).</p>
+<p>An arrow with no mark makes no claim about the shape of the effect,
+which could be a straight line, a curve or a threshold. Use ∩ or ∪ only
+when you expect the direction to reverse.</p>
+</div>
+<div id="feedback-and-time" class="section level1">
+<h1>Feedback and time</h1>
+<p><em>Week 3; developed in Weeks 10–12.</em></p>
+<p>A DAG can’t contain a loop, since no variable can cause itself, yet
+many of our study systems have feedback between predators and prey,
+vegetation and fire, or wealth and land use. We handle feedback by
+<strong>unrolling the loop over time</strong>. Causes come before their
+effects, so once every variable carries a time subscript, every arrow
+points forward in time and there is no loop.</p>
+<p>A loop like this is fine as a quick sketch (we call it a <em>summary
+graph</em>):</p>
+<div class="dag-figure"><svg viewBox="0 0 540 140" width="540" height="140" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 163.2 62.2 Q 270.0 26.0 364.7 58.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow9)"/><text x="267.0" y="36.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">+</text><path d="M 366.5 81.3 Q 270.0 114.0 165.1 78.5" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow9)"/><text x="267.9" y="114.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">−</text><text x="140.0" y="75.0" text-anchor="middle" font-size="15" fill="#2c3e50">Prey</text><text x="400.0" y="75.0" text-anchor="middle" font-size="15" fill="#2c3e50">Predators</text></svg></div>
+<p>For analysis we draw the unrolled version, a <em>time-indexed
+DAG</em>:</p>
+<div class="dag-figure"><svg viewBox="0 0 600 205" width="600" height="205" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 106.6 45.0 L 271.4 45.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow10)"/><path d="M 326.6 45.0 L 491.4 45.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow10)"/><path d="M 127.3 165.0 L 250.7 165.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow10)"/><path d="M 347.4 165.0 L 470.6 165.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow10)"/><path d="M 99.7 55.7 L 273.3 150.4" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow10)"/><text x="148.9" y="73.9" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">+</text><path d="M 319.7 55.7 L 493.3 150.4" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow10)"/><text x="368.9" y="73.9" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">+</text><path d="M 104.9 151.4 L 278.5 56.7" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow10)"/><text x="142.6" y="122.2" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">−</text><path d="M 324.9 151.4 L 498.5 56.7" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow10)"/><text x="362.6" y="122.2" text-anchor="middle" font-size="16" font-weight="bold" fill="#2c3e50">−</text><text x="80.0" y="50.0" text-anchor="middle" font-size="15" fill="#2c3e50">Prey<tspan dy="5" font-size="11">t</tspan></text><text x="300.0" y="50.0" text-anchor="middle" font-size="15" fill="#2c3e50">Prey<tspan dy="5" font-size="11">t+1</tspan></text><text x="520.0" y="50.0" text-anchor="middle" font-size="15" fill="#2c3e50">Prey<tspan dy="5" font-size="11">t+2</tspan></text><text x="80.0" y="170.0" text-anchor="middle" font-size="15" fill="#2c3e50">Predators<tspan dy="5" font-size="11">t</tspan></text><text x="300.0" y="170.0" text-anchor="middle" font-size="15" fill="#2c3e50">Predators<tspan dy="5" font-size="11">t+1</tspan></text><text x="520.0" y="170.0" text-anchor="middle" font-size="15" fill="#2c3e50">Predators<tspan dy="5" font-size="11">t+2</tspan></text></svg></div>
+<p>Each diagonal arrow is one half of the loop. The loop’s sign is the
+product of the signs around it, here (+)(−) = −, a <strong>negative
+(stabilizing) feedback</strong>.</p>
+<p>To estimate the effect of predators on prey, we regress prey at time
+t+1 on predators at time t, adjusting for prey at time t. Week 10 starts
+from this lagged regression.</p>
+<p>If we measure prey and predators only once, their earlier states (the
+system’s trajectory) affect both and are unmeasured confounders, so we
+draw them circled. A single snapshot of a system with feedback is the
+hardest case to analyze; economists call the problem
+<em>simultaneity</em>.</p>
+</div>
+<div id="error-terms" class="section level1">
+<h1>Error terms</h1>
+<p><em>Weeks 3–4.</em></p>
+<p>Every variable in a causal model has an error term: everything else
+that affects it. We usually leave error terms out and assume they are
+independent. We draw one, small and in italics, only when a lesson needs
+it:</p>
+<div class="dag-figure"><svg viewBox="0 0 520 140" width="520" height="140" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 149.1 110.0 L 342.4 110.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow11)"/><path d="M 400.0 50.0 L 400.0 92.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow11)"/><text x="110.0" y="115.0" text-anchor="middle" font-size="15" fill="#2c3e50">Grazing</text><text x="400.0" y="115.0" text-anchor="middle" font-size="15" fill="#2c3e50">Plant cover</text><text x="400.0" y="40.0" text-anchor="middle" font-size="15" font-style="italic" fill="#2c3e50">ε<tspan dy="5" font-size="11">Y</tspan></text></svg></div>
+<p>Don’t confuse the error term with a residual. The error ε<sub>Y</sub>
+is the gap between Y and its true causal mean, and we never observe it.
+A residual is the gap between Y and a fitted value, which we can always
+compute. Least-squares residuals are uncorrelated with the predictors by
+construction, so they can never reveal confounding; we make the case for
+or against confounding with the DAG.</p>
+</div>
+<div id="shorthand-the-two-headed-arc" class="section level1">
+<h1>Shorthand: the two-headed arc</h1>
+<p><em>Week 8.</em></p>
+<p>Once you’re used to the explicit U, you may use a shorthand: a dashed
+two-headed arc between two variables means some unmeasured variable
+causes both. These two graphs mean the same thing:</p>
+<div class="dag-figure"><svg viewBox="0 0 660 165" width="660" height="165" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 135.2 52.7 L 63.4 114.3" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow12)"/><path d="M 164.8 52.7 L 235.8 113.5" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow12)"/><path d="M 84.1 130.0 L 197.3 130.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow12)"/><path d="M 449.1 130.0 L 542.4 130.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow12)"/><path d="M 425.5 115.3 Q 505.0 40.0 582.4 113.3" fill="none" stroke="#2c3e50" stroke-width="1.6" stroke-dasharray="6,4" marker-start="url(#dagarrow12)" marker-end="url(#dagarrow12)"/><ellipse cx="150.0" cy="40.0" rx="16.1" ry="18.0" fill="white" stroke="#2c3e50" stroke-width="1.6"/><text x="150.0" y="45.0" text-anchor="middle" font-size="15" fill="#2c3e50">U</text><text x="45.0" y="135.0" text-anchor="middle" font-size="15" fill="#2c3e50">Grazing</text><text x="255.0" y="135.0" text-anchor="middle" font-size="15" fill="#2c3e50">Plant cover</text><text x="330.0" y="105.0" text-anchor="middle" font-size="15" fill="#2c3e50">=</text><text x="410.0" y="135.0" text-anchor="middle" font-size="15" fill="#2c3e50">Grazing</text><text x="600.0" y="135.0" text-anchor="middle" font-size="15" fill="#2c3e50">Plant cover</text></svg></div>
+<p>SEM diagrams draw the same idea as a two-headed arrow between error
+terms: correlated errors imply an unmeasured common cause.</p>
+</div>
+<div id="notation" class="section level1">
+<h1>Notation</h1>
+<p><em>Weeks 3–6, as tagged.</em></p>
+<p>Most of this course uses DAGs and the do-operator. In Week 6 we add
+potential outcomes, the notation used by most economists and
+epidemiologists, along with the translations below.</p>
+<table>
+<colgroup>
+<col width="31%" />
+<col width="31%" />
+<col width="31%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Notation</th>
+<th>Read as</th>
+<th>Notes</th>
+<th>Week</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(E[Y]\)</span>, <span
+class="math inline">\(\text{Var}(Y)\)</span>, <span
+class="math inline">\(\text{Cov}(X, Y)\)</span></td>
+<td>expected value (mean), variance, covariance</td>
+<td>The building blocks</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(E[Y \mid X = x]\)</span></td>
+<td>the mean of Y among units where X happens to be x</td>
+<td>“Seeing.” This is what a regression estimates</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(A \perp\!\!\!\perp B \mid
+C\)</span></td>
+<td>A and B are independent once we know C</td>
+<td>Conditional independence</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\varepsilon_Y\)</span></td>
+<td>the error term for Y</td>
+<td>Not the residual</td>
+<td>3–4</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(E[Y \mid do(X = x)]\)</span></td>
+<td>the mean of Y if we <strong>set</strong> X to x</td>
+<td>“Doing.” This is usually what we want</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(Y(x)\)</span></td>
+<td>the potential outcome: what Y would be if X were set to x</td>
+<td><span class="math inline">\(Y(1) - Y(0)\)</span> is one unit’s
+effect</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(E[Y(1) - Y(0)]\)</span></td>
+<td>the average treatment effect (ATE)</td>
+<td></td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>The translations (Week 6):</p>
+<ul>
+<li><span class="math inline">\(E[Y \mid do(X = x)] = E[Y(x)]\)</span>:
+the do-operator and potential outcomes describe the same quantity.</li>
+<li>If a set of covariates Z satisfies the back-door criterion, then
+<span class="math inline">\(Y(x) \perp\!\!\!\perp X \mid Z\)</span>.
+Economists call this condition “conditional ignorability” and
+epidemiologists call it “conditional exchangeability.” We use the DAG to
+judge whether it holds.</li>
+</ul>
+</div>
+<div id="translating-other-conventions" class="section level1">
+<h1>Translating other conventions</h1>
+<p><em>dagitty: Week 3. Pearl’s arcs: Week 8. SEM: Week 9.</em></p>
+<ul>
+<li>SEM papers and software draw observed variables as rectangles,
+latent variables as ovals, and covariances (correlated errors) as
+two-headed arrows. A rectangle there means “measured”, not “conditioned
+on”. They also tend to write path coefficients outcome first
+(p<sub>YX</sub>), where we write <code>b_XY</code>, cause first.</li>
+<li>dagitty marks the exposure, the outcome and adjusted variables with
+colors and symbols of its own rather than shapes. You should be able to
+redraw any dagitty graph by hand in our notation.</li>
+<li>Pearl uses dashed two-headed arcs from the start; we introduce them
+in Week 8.</li>
+</ul>
+</div>
+<div id="simulating-data-from-a-dag" class="section level1">
+<h1>Simulating data from a DAG</h1>
+<p><em>Week 5; interactions in Week 6.</em></p>
+<p>We often simulate data from a DAG to see what confounding, collider
+bias or a poor choice of covariates does to an estimate. Our simulations
+follow these rules.</p>
+<p><strong>One line per node.</strong> Simulate the variables in causal
+order, causes before effects. Each line of code creates one variable
+from its parents in the DAG and its own random noise, so you can check
+the code against the DAG arrow by arrow.</p>
+<p><strong>Every variable is random unless someone sets it.</strong>
+Variables with no parents are drawn from a distribution, just like the
+others. We set a variable to a fixed value only to simulate an
+intervention: replacing X’s line with <code>X &lt;- 1</code> is <span
+class="math inline">\(do(X = 1)\)</span>, and it cuts every arrow into
+X. This is why regression’s “fixed X” describes an experiment. A
+randomized treatment is still random, but it is drawn independently of
+everything else, so it has no parents.</p>
+<p><strong>Each variable gets its own independent noise.</strong> If two
+variables share an unmeasured cause, simulate that cause as an explicit
+U.</p>
+<p><strong>The true effect comes from intervening.</strong> Each
+simulation says which effect it is after, usually the average effect
+<span class="math inline">\(E[Y \mid do(X = x_1)] - E[Y \mid do(X =
+x_0)]\)</span>. We compute its true value by setting X to each value
+while keeping the same draws of the other variables, then compare
+estimates to it. This works for any shape of relationship.</p>
+<p><strong>Not every arrow is a straight line.</strong> The first time
+we demonstrate an idea we may use straight lines, which make bias easy
+to see, but the DAG doesn’t require them. Most simulations use the
+shapes we fit in practice: binary and count variables through a link
+function, as in a GLM, and saturating, threshold or ∩-shaped
+responses.</p>
+<p><strong>One problem at a time.</strong> An estimate can go wrong
+because we adjusted for the wrong variables, which the DAG helps us
+avoid, or because we fitted the wrong shape of model, such as a straight
+line through a curve. A demonstration of confounding fits the right
+shape, so the only error left is the choice of covariates.</p>
+<p><strong>Many datasets, not one.</strong> We repeat a simulation many
+times to separate bias (estimates centered in the wrong place) from
+noise (their spread). Each simulation states its sample size and sets a
+random seed.</p>
+<div id="naming-parameters" class="section level2">
+<h2>Naming parameters</h2>
+<p>When an arrow’s effect is a single slope, on Y’s own scale or on a
+GLM’s link scale, we name its coefficient after the arrow, cause first:
+<code>b_XY</code> is the effect of X on Y, in the same order as X → Y. A
+coefficient on the link scale is not the effect on Y’s own scale, which
+is one more reason to get the true effect by intervening. Say which
+scale each parameter is on.</p>
+<p>For other shapes, write a small function named after the arrow, such
+as <code>f_XY &lt;- function(x) ...</code>, with its parameters named by
+their role (<code>XY_peak</code> and <code>XY_width</code> for a ∩
+response). Y’s line then calls <code>f_XY(X)</code>, so there is still
+one line per node.</p>
+<p>Many SEM texts and programs write path coefficients outcome first
+instead (Wright’s p<sub>YX</sub>, or “Response, Predictor” in
+piecewiseSEM output).</p>
+</div>
+<div id="interactions" class="section level2">
+<h2>Interactions</h2>
+<p>A DAG can’t show an interaction, and it doesn’t need to. X → Y ← Z
+says only that Y depends on X and Z in some way, which includes the
+effect of X changing with Z, as in the regression
+<code>y ~ x * z</code>. When an interaction matters, write it in Y’s
+equation or as “X × Z” beside Y in the DAG. Don’t draw an arrow pointing
+at another arrow, because the result is no longer a DAG. We name an
+interaction coefficient after both causes and the outcome:
+<code>b_XZ_Y</code>.</p>
+<p>Interaction and confounding are different things. Z can change the
+effect of X without confounding it, confound it without changing it, or
+do both. A variable that only changes the effect isn’t needed for an
+unbiased average effect, but you need it to estimate the effect for a
+particular group.</p>
+<p>With an interaction, X has no single effect. The average effect
+depends on how Z is distributed in the population we care about, so a
+simulation with an interaction says which population its true effect
+refers to. If Z both confounds and modifies the effect, a model without
+the interaction term can give a weighted average that isn’t the
+population’s average effect. Fitting the interaction and averaging the
+model’s predictions over the population, as in the example below, gets
+it right.</p>
+<p>Our demonstrations of confounding and collider bias leave
+interactions out, so that each shows one problem.</p>
+</div>
+<div id="example" class="section level2">
+<h2>Example</h2>
+<p>A binary treatment X, a count outcome Y and a measured confounder
+Z:</p>
+<div class="dag-figure"><svg viewBox="0 0 560 175" width="560" height="175" role="img" style="max-width:100%;height:auto;font-family:Lato,Helvetica,Arial,sans-serif"><defs><marker id="dagarrow13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker></defs><path d="M 267.2 46.8 L 104.6 132.3" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow13)"/><path d="M 292.8 46.8 L 455.4 132.3" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow13)"/><path d="M 104.2 140.0 L 453.9 140.0" fill="none" stroke="#2c3e50" stroke-width="1.6" marker-end="url(#dagarrow13)"/><text x="280.0" y="45.0" text-anchor="middle" font-size="15" fill="#2c3e50">Z</text><text x="90.0" y="145.0" text-anchor="middle" font-size="15" fill="#2c3e50">X</text><text x="470.0" y="145.0" text-anchor="middle" font-size="15" fill="#2c3e50">Y</text></svg></div>
+<pre class="r"><code>set.seed(1)
+n &lt;- 1000
+Z &lt;- rnorm(n)                                    # no parents: random
+X &lt;- rbinom(n, 1, plogis(-0.5 + 1.2 * Z))        # Z -&gt; X
+Y &lt;- rpois(n, exp(0.5 + 0.4 * X + 0.6 * Z))      # X -&gt; Y and Z -&gt; Y, on the log scale
+
+# true average effect: set X to 1 and to 0, keeping the same Z
+truth &lt;- mean(exp(0.5 + 0.4 * 1 + 0.6 * Z) - exp(0.5 + 0.4 * 0 + 0.6 * Z))
+
+# naive estimate: difference in mean Y between treated and untreated units
+naive &lt;- mean(Y[X == 1]) - mean(Y[X == 0])
+
+# adjusted estimate: fit the model, then average its predictions with X set to 1 and to 0
+fit &lt;- glm(Y ~ X + Z, family = poisson)
+adjusted &lt;- mean(predict(fit, data.frame(X = 1, Z = Z), type = &quot;response&quot;) -
+                 predict(fit, data.frame(X = 0, Z = Z), type = &quot;response&quot;))</code></pre>
+<p>On average, treatment truly adds 0.98 to the count Y. The naive
+difference in means, 2.36, is more than twice that, because units with
+high Z are both more likely to be treated and have higher counts.
+Adjusting for Z gives 0.93. Repeating the simulation many times would
+show whether the small gap left is bias or noise.</p>
+</div>
+</div>
+
+<div id="ai-use" style="margin: 3em 0 1.5em; padding: 0.8em 1em; border-top: 1px solid #ddd; color: #666; font-size: 0.9em;">
+<strong>AI use.</strong> Kevin Shoemaker drafted parts of this page (text, code, figures, widgets) with help from an AI assistant (Claude, by Anthropic), then reviewed and tested all of it. Please let us know if you find any errors!
+</div>
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

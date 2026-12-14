@@ -1,0 +1,240 @@
+---
+title: "Week 1: Why causality?"
+author: "NRES 701A"
+date: "Spring 2027"
+output:
+  html_document:
+    theme: flatly
+    toc: yes
+    toc_float: yes
+    toc_depth: 2
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(comment = "")
+source("_widget.R")   # widget(): places a widget from widgets/ in the page (or the RStudio Viewer)
+```
+
+```{r sim, echo = FALSE}
+set.seed(701)
+n <- 200                                             # students in the school
+
+prior   <- rnorm(n, 70, 10)                          # last year's score (no parents)
+tutored <- rbinom(n, 1, plogis(-(prior - 70) / 5))   # prior -> tutored: teachers send
+                                                     #   students who struggled
+luck    <- rnorm(n, 0, 5)                            # everything else that affects the exam
+score   <- 15 + 0.7 * prior + 5 * tutored + luck     # prior -> score and tutored -> score
+
+# seeing: compare the students who were and weren't tutored
+seeing <- coef(lm(score ~ tutored))["tutored"]
+
+# doing: assign tutoring by coin flip, keeping the same students and the same luck
+assigned <- rbinom(n, 1, 0.5)                        # no parents
+score_do <- 15 + 0.7 * prior + 5 * assigned + luck
+doing <- coef(lm(score_do ~ assigned))["assigned"]
+```
+
+**Reading:** Pearl and Mackenzie, *The Book of Why*, Introduction and Chapter 1.\
+**In-class exercise:** [Week 1 handout (PDF)](handouts/week01_handout.pdf)
+
+[How this page was made](#ai-use)
+
+# Causal questions
+
+Most research questions in our fields are questions about causes.
+
+- Did habitat loss or a warming climate cause the decline of this population?
+- Did deer become scarce in the archaeological record because of human hunting or because of
+  drought?
+- Does planting a cover crop raise next year's yield?
+- Does tutoring raise exam scores?
+- Does a daily aspirin prevent heart attacks?
+- Do protected areas reduce the income of the people who live near them?
+
+Each one asks what would happen to an outcome if something else were different. A manager, a
+farmer, a teacher or a doctor needs that answer before acting, because acting means changing
+something.
+
+Most of us learned to answer questions like these by fitting a regression. This week we look at
+what a regression can and can't tell us about causes.
+
+# What a regression describes
+
+A regression of Y on X describes how Y differs among units that differ in X. In symbols it
+estimates
+
+$$E[Y \mid X = x],$$
+
+the mean of Y among the units where X happens to equal x. A slope of 2 says that units one step
+higher in X have, on average, a Y that is 2 higher.
+
+A causal question asks something else: what happens to Y if we *change* X? These two can have
+different answers, even opposite ones.
+
+# Example: does tutoring help?
+
+A school has `r n` students. Teachers send the students who struggled last year to tutoring: the
+lower a student's score last year, the more likely the student is tutored. At the end of the year
+everyone takes the same exam.
+
+The school is simulated, so we know the truth because we wrote it. **Tutoring raises every
+student's exam score by 5 points.**
+
+Each dot below is a student. Before pressing "Doing", look at the two groups and decide what you
+would tell the principal about the tutoring program.
+
+```{asis, echo=FALSE}
+*Land:* most students say the program hurts or doesn't work, from the lower mean. Take a few answers before pressing "Doing"; someone may notice that the tutored dots are mostly orange. Don't name confounding yet (Week 4).
+```
+
+```{r tutoring-widget, echo = FALSE}
+set.seed(1)   # sideways jitter for the dots
+d <- data.frame(p = round(prior, 1), t = tutored, y = round(score, 1),
+                a = assigned, yd = round(score_do, 1), j = round(runif(n, -1, 1), 3))
+widget("tutoring.html", data = d)
+```
+
+When teachers choose, tutored students score `r sprintf("%.1f", abs(seeing))` points *lower* than
+the others. The regression `lm(score ~ tutored)` gives the same number, a coefficient of
+`r sprintf("%.1f", seeing)`. A principal reading that coefficient as the effect of tutoring might
+cancel a program that works!
+
+Most of the tutored dots are orange. Teachers sent the students with low scores last year, and
+those students would have scored low this year with or without tutoring. The tutored group
+started behind, and 5 points was not enought to close the gap.
+
+When we flip a coin instead, the same students, with the same scores last year and the same luck
+on exam day, end up in two groups that look alike except for tutoring. Now tutored students score
+`r sprintf("%.1f", doing)` points higher, close to the true 5.
+
+Both numbers are correct answers, to two different questions:
+
+| | Question | In symbols | Answer |
+|---|---------------|---------------|---|
+| Seeing | How do the scores of tutored and untutored students differ? | $E[\text{score} \mid \text{tutored} = 1] - E[\text{score} \mid \text{tutored} = 0]$ | `r sprintf("%.1f", seeing)` |
+| Doing | How would scores change if we tutored a student? | $E[\text{score} \mid do(\text{tutored} = 1)] - E[\text{score} \mid do(\text{tutored} = 0)]$ | +5 |
+
+The symbol $do(\cdot)$ means we set the variable ourselves instead of watching what value it
+takes. We will use it all semester.
+
+In this example we could run the experiment. Most of the time we can't: nobody assigns climate,
+drought or human population growth by coin flip. Much of this course is about what we would have
+to know or assume to get the "doing" answer from "seeing" data.
+
+# The ladder of causation
+
+Pearl and Mackenzie sort questions onto three rungs.
+
+| Rung | What we are doing | The question | In symbols |
+|------------|----------|--------------------|-------------|
+| 1. Association | Seeing | How does Y differ among units with different X? | $E[Y \mid X = x]$ |
+| 2. Intervention | Doing | What happens to Y if we set X to x? | $E[Y \mid do(X = x)]$ |
+| 3. Counterfactual | Imagining | For this unit, where we saw what happened, what would Y have been had X been different? | (Week 6) |
+
+The same topic can be asked about on any rung:
+
+| | Rung 1: seeing | Rung 2: doing | Rung 3: imagining |
+|--------|----------------|----------------|----------------|
+| Education | Do tutored students score lower? | Would scores rise if the school tutored everyone? | Maria was tutored and passed. Would she have passed without tutoring? |
+| Wildlife | Do sage-grouse nests fail more often where ravens are common? | Would nest success rise if we removed ravens? | This lek disappeared after a power line brought ravens. Would it have persisted without the line? |
+| Archaeology | Are deer bones rarer in sites from periods of dense settlement? | Does heavier hunting reduce deer abundance? | Would deer have declined in northeastern California had human populations not grown? |
+| Medicine | Do people who take aspirin daily have fewer heart attacks? | Would heart attacks fall if doctors prescribed daily aspirin? | My father took aspirin and never had a heart attack. Would he have had one without it? |
+
+We can answer a rung 1 question from data alone, given enough of it.
+
+To answer a rung 2 question we need either an experiment, where we do the "doing" ourselves, or
+observational data plus assumptions about how those data came about. In the tutoring example the
+assumption we were missing was how teachers chose students. More data of the same kind wouldn't
+have helped: with a million students, tutored students would still score lower.
+
+A rung 3 question is about a particular unit and an outcome that has already happened. An
+experiment gives averages over groups, so it doesn't fully answer one. The coin-flip experiment
+says tutoring adds about 5 points on average, but it can't show us Maria's score in the world
+where she wasn't tutored. Many questions in archaeology, conservation, law and medicine are rung 3
+questions: they ask about one population, one society or one patient.
+
+# Prediction and causation
+
+Knowing who was tutored helps us predict exam scores, because tutored students tend to score
+lower. If the school wants to predict which students will fail, tutoring status belongs in the
+model, and AIC would agree.
+
+AIC ranks models by how well we expect them to predict new data from the same system. It doesn't
+ask whether a coefficient equals the effect of changing that variable. A model can predict well
+and still have a coefficient with the wrong sign for the "doing" question, as the tutoring
+coefficient does.
+
+When you fit a model, decide first which kind of question you are asking. "Which students will
+fail?" is a rung 1 question, and a good predictive model answers it. "What should we do about
+it?" is a rung 2 question.
+
+# "Correlation is not causation"
+
+We all learned this rule, and it is true, but it only says what we can't conclude. In practice
+many of us deal with it by changing the verbs. We write that X is "associated with", "linked to"
+or "a driver of" Y, and then the discussion section recommends managing X.
+
+Readers and managers will read a causal claim into such a paper whether we make one or not. It is
+better to state the causal question, write down what we are assuming about how the data came
+about, and let readers judge the assumptions. Starting in Week 3 we will write those assumptions
+as a diagram.
+
+# Where the course goes
+
+- Weeks 2 to 6: what a cause is, and how to draw and read causal diagrams (DAGs).
+- Weeks 7 to 9: study designs and models for estimating effects, from experiments to structural
+  equation models.
+- Weeks 10 to 12: systems that change over time and have feedback.
+- Weeks 13 to 15: your own project, a causal diagram of your study system.
+
+# Discussion questions
+
+For our discussion of the Introduction and Chapter 1 of *The Book of Why*:
+
+1. Pearl says "data are profoundly dumb." Can more data, or better data, ever move us from rung 1
+   to rung 2?
+
+```{asis, echo=FALSE}
+*Land:* more of the same data doesn't help (a million students give the same wrong sign). Different data can: data from doing (an experiment), or seeing data plus knowledge of how they came about. Follow-up: where would that outside knowledge come from in your field?
+```
+
+2. Pearl claims that statistics banned causal language for most of the twentieth century. Does
+   that match how you were taught? Which words does your field use in place of "cause"?
+
+```{asis, echo=FALSE}
+*Land:* collect the words on the board (driver, linked to, associated with, influences, shapes, predicts, risk factor, determinant). Readers take them as causal, and so do our own discussion sections. Pearl's history is one-sided: Fisher's randomized experiment is a rung 2 tool from the 1920s, and economists and epidemiologists built causal methods separately.
+```
+
+3. When is a prediction all a manager needs? Think of a decision in your field that needs a rung 2
+   answer.
+
+```{asis, echo=FALSE}
+*Land:* prediction is enough when we act on the forecast without changing the system (next year's fire season, which students are likely to fail, where to survey for a species). Any decision to change something needs rung 2 (remove ravens, thin a forest, fund tutoring).
+```
+
+4. Think of a rung 3 question in your field. What evidence could bear on it?
+
+```{asis, echo=FALSE}
+*Land:* rung 3 asks about one unit whose outcome has already happened: would this population have declined without the dam? Common in archaeology and paleoecology (one history, no replicates), damage assessments and listing decisions. Evidence: comparison cases, the timing and mechanism of events, and a causal model to reason with. No experiment gives the answer directly.
+```
+
+# Try it in R (optional)
+
+This is the code behind the example. Each line creates one variable from the variables that cause
+it.
+
+```{r sim-show, ref.label = "sim", eval = FALSE}
+```
+
+```{r}
+seeing
+doing
+```
+
+Things to try:
+
+- Change `-(prior - 70) / 5` to `0 * prior`, so that teachers ignore last year's score. What
+  happens to `seeing`?
+- Raise `n` to 100000. Does `seeing` get closer to 5?
+- Fit `lm(score ~ tutored + prior)`. What is the coefficient on `tutored` now? In Week 5 we'll
+  see when adding a covariate like this works and when it makes things worse.

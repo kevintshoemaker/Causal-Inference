@@ -1,0 +1,107 @@
+---
+output:
+  pdf_document:
+    latex_engine: xelatex
+geometry: margin=0.7in
+fontsize: 11pt
+header-includes:
+  - \pagenumbering{gobble}
+  - \usepackage{array}
+  - \renewcommand{\arraystretch}{1.25}
+  - \newcommand{\blank}[1]{\underline{\hspace{#1}}}
+  - \newcommand{\ruleline}{\par\vspace{1.55em}\hrule}
+  - \newcommand{\gap}{\par\vspace{0.9em}}
+---
+
+**NRES 701A, Week 1: Why causality?** \hfill Name: \blank{2.3in}
+
+**The ladder of causation.** Rung 1, *seeing*: how does Y differ among units with different X?
+Rung 2, *doing*: what happens to Y if we change X? Rung 3, *imagining*: for a case where we saw
+what happened, what would Y have been had X been different?
+
+Write on your own copy, even when you work in a group. At the end of class, upload a photo of
+both sides to WebCampus.
+
+## Part A. Your own question (on your own, 5 minutes)
+
+Write one causal question from your own research, or from a field you know well.
+
+\ruleline
+\ruleline
+\gap
+
+The cause (X): \blank{2.3in} \hfill The outcome (Y): \blank{2.3in}
+
+## Part B. Sort the claims (groups of three, 15 minutes)
+
+For each statement, write the rung of the question or claim (1, 2 or 3), and the rung that the
+evidence described can reach on its own. Write "none" if no evidence is described. Some are meant
+to be argued about.
+
+| | Statement | Claim | Evidence |
+|--|------------------------------------------------|-----|-------|
+| 1 | Across 120 lakes, loon nesting success was lower on lakes with more shoreline development. | | |
+| 2 | In a field trial, plots assigned at random to a winter cover crop yielded 8% more corn the next season than control plots. | | |
+| 3 | Protected areas reduce deforestation: from 2000 to 2020, forest loss was 40% lower inside parks than outside them. | | |
+| 4 | A patient started a new blood thinner and had a stroke a week later. Her family asks whether she would have had the stroke without the drug. | | |
+| 5 | Deer bones become rare in sites after 1,500 years ago, as settlements grew. The authors conclude that deer would not have declined had human populations stayed small. | | |
+| 6 | A model using attendance, prior GPA and tutoring-center visits predicts which first-year students will fail chemistry with 85% accuracy. | | |
+| 7 | An agency asks: if we raise the grazing fee on public allotments by 20%, how much will stocking rates fall? | | |
+| 8 | Raven abundance is a key driver of sage-grouse nest failure (mixed model, 310 nests at 12 sites). | | |
+
+\newpage
+
+## Part C. From seeing to doing (same groups, 15 minutes)
+
+Choose statement 3 (protected areas) or statement 8 (ravens). Circle one: \quad 3 \quad 8
+
+1. Describe an experiment that would answer the rung 2 version of the question. What would you
+   change, on which units, and what would you compare?
+
+\ruleline
+\ruleline
+\ruleline
+\ruleline
+\gap
+
+2. Could anyone run that experiment? What stands in the way?
+
+\ruleline
+\ruleline
+\ruleline
+\gap
+
+3. Suppose X has no effect on Y at all. Give one reason the association in the statement could
+   still appear.
+
+\ruleline
+\ruleline
+\ruleline
+\ruleline
+\gap
+
+4. What would you want to measure, or know about how the data came about, before you believed
+   the claim?
+
+\ruleline
+\ruleline
+\ruleline
+\gap
+
+## Part D. Back to your own question (on your own, 5 minutes)
+
+1. Which rung is your Part A question on? \blank{0.8in}
+
+2. What evidence do you have, or expect to collect, and which rung can it reach on its own?
+
+\ruleline
+\ruleline
+\ruleline
+\gap
+
+3. Give one reason X and Y could be associated in your system even if X had no effect on Y.
+
+\ruleline
+\ruleline
+\ruleline
+\gap

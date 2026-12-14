@@ -8,3 +8,9 @@
 table td, table th {
   vertical-align: top;
 }
+
+/* printing a page (e.g. to PDF): drop the navbar, floating contents and MathJax status box */
+@media print {
+  .navbar, #TOC, #MathJax_Message { display: none !important; }
+  .dag-figure { break-inside: avoid; }
+}

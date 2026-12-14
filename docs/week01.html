@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="NRES 701A" />
+
+
+<title>Week 1: Why causality?</title>
+
+<script src="site_libs/header-attrs-2.29/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">NRES 701A</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Schedule
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="schedule.html">Course Schedule</a>
+    </li>
+    <li>
+      <a href="Syllabus.pdf">Syllabus (PDF)</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Lectures
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="week01.html">Week 1: Why causality?</a>
+    </li>
+    <li>
+      <a href="lectures.html#week2">Week 2: What is a cause?</a>
+    </li>
+    <li>
+      <a href="lectures.html#week3">Week 3: Causal models and graphs</a>
+    </li>
+    <li>
+      <a href="lectures.html#week4">Week 4: Confounding and the smoking debate</a>
+    </li>
+    <li>
+      <a href="lectures.html#week5">Week 5: Back-door criterion, colliders and the do-operator</a>
+    </li>
+    <li>
+      <a href="lectures.html#week6">Week 6: Two frameworks and mediation</a>
+    </li>
+    <li>
+      <a href="lectures.html#week7">Week 7: Experiments and quasi-experiments</a>
+    </li>
+    <li>
+      <a href="lectures.html#week8">Week 8: Observational data and unmeasured confounders</a>
+    </li>
+    <li>
+      <a href="lectures.html#week9">Week 9: Path analysis and structural equation models</a>
+    </li>
+    <li>
+      <a href="lectures.html#week10">Week 10: Time series and dynamical systems</a>
+    </li>
+    <li>
+      <a href="lectures.html#week11">Week 11: Complexity and stability</a>
+    </li>
+    <li>
+      <a href="lectures.html#week12">Week 12: Feedback, networks and systems thinking</a>
+    </li>
+    <li>
+      <a href="lectures.html#week13">Week 13: Synthesis: from DAG to study design</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="Links.html">Links</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Week 1: Why causality?</h1>
+<h4 class="author">NRES 701A</h4>
+<h4 class="date">Spring 2027</h4>
+
+</div>
+
+
+<p><strong>Reading:</strong> Pearl and Mackenzie, <em>The Book of
+Why</em>, Introduction and Chapter 1.<br />
+<strong>In-class exercise:</strong> <a
+href="handouts/week01_handout.pdf">Week 1 handout (PDF)</a></p>
+<p><a href="#ai-use">How this page was made</a></p>
+<div id="causal-questions" class="section level1">
+<h1>Causal questions</h1>
+<p>Most research questions in our fields are questions about causes.</p>
+<ul>
+<li>Did habitat loss or a warming climate cause the decline of this
+population?</li>
+<li>Did deer become scarce in the archaeological record because of human
+hunting or because of drought?</li>
+<li>Does planting a cover crop raise next year’s yield?</li>
+<li>Does tutoring raise exam scores?</li>
+<li>Does a daily aspirin prevent heart attacks?</li>
+<li>Do protected areas reduce the income of the people who live near
+them?</li>
+</ul>
+<p>Each one asks what would happen to an outcome if something else were
+different. A manager, a farmer, a teacher or a doctor needs that answer
+before acting, because acting means changing something.</p>
+<p>Most of us learned to answer questions like these by fitting a
+regression. This week we look at what a regression can and can’t tell us
+about causes.</p>
+</div>
+<div id="what-a-regression-describes" class="section level1">
+<h1>What a regression describes</h1>
+<p>A regression of Y on X describes how Y differs among units that
+differ in X. In symbols it estimates</p>
+<p><span class="math display">\[E[Y \mid X = x],\]</span></p>
+<p>the mean of Y among the units where X happens to equal x. A slope of
+2 says that units one step higher in X have, on average, a Y that is 2
+higher.</p>
+<p>A causal question asks something else: what happens to Y if we
+<em>change</em> X? These two can have different answers, even opposite
+ones.</p>
+</div>
+<div id="example-does-tutoring-help" class="section level1">
+<h1>Example: does tutoring help?</h1>
+<p>A school has 200 students. Teachers send the students who struggled
+last year to tutoring: the lower a student’s score last year, the more
+likely the student is tutored. At the end of the year everyone takes the
+same exam.</p>
+<p>The school is simulated, so we know the truth because we wrote it.
+<strong>Tutoring raises every student’s exam score by 5
+points.</strong></p>
+<p>Each dot below is a student. Before pressing “Doing”, look at the two
+groups and decide what you would tell the principal about the tutoring
+program.</p>
+<script>window.widgetData = window.widgetData || {}; window.widgetData["tutoring"] = [{"p":71.5,"t":0,"y":68.8,"a":1,"yd":73.8,"j":-0.469},{"p":71.5,"t":1,"y":66.6,"a":0,"yd":61.6,"j":-0.256},{"p":68.3,"t":0,"y":63.6,"a":0,"yd":63.6,"j":0.146},{"p":56.4,"t":1,"y":63.5,"a":0,"yd":58.5,"j":0.816},{"p":77.7,"t":0,"y":66.6,"a":1,"yd":71.6,"j":-0.597},{"p":65.3,"t":1,"y":58.6,"a":1,"yd":58.6,"j":0.797},{"p":76.4,"t":1,"y":74.6,"a":1,"yd":74.6,"j":0.889},{"p":66.5,"t":1,"y":72.1,"a":0,"yd":67.1,"j":0.322},{"p":62.2,"t":1,"y":57.7,"a":0,"yd":52.7,"j":0.258},{"p":66.7,"t":1,"y":59.7,"a":0,"yd":54.7,"j":-0.876},{"p":61.9,"t":1,"y":55.2,"a":0,"yd":50.2,"j":-0.588},{"p":65.6,"t":1,"y":64.5,"a":0,"yd":59.5,"j":-0.647},{"p":61.5,"t":1,"y":60.5,"a":0,"yd":55.5,"j":0.374},{"p":87.8,"t":0,"y":72.6,"a":0,"yd":72.6,"j":-0.232},{"p":75.6,"t":0,"y":68.5,"a":0,"yd":68.5,"j":0.54},{"p":62.3,"t":1,"y":65.5,"a":0,"yd":60.5,"j":-0.005},{"p":76.4,"t":1,"y":70.4,"a":1,"yd":70.4,"j":0.435},{"p":58.7,"t":1,"y":70.8,"a":1,"yd":70.8,"j":0.984},{"p":72.7,"t":0,"y":64.9,"a":0,"yd":64.9,"j":-0.24},{"p":66.5,"t":1,"y":62.9,"a":0,"yd":57.9,"j":0.555},{"p":93.9,"t":0,"y":78,"a":1,"yd":83,"j":0.869},{"p":68.2,"t":0,"y":58.9,"a":0,"yd":58.9,"j":-0.576},{"p":66.9,"t":0,"y":62.6,"a":0,"yd":62.6,"j":0.303},{"p":53.1,"t":1,"y":51.4,"a":0,"yd":46.4,"j":-0.749},{"p":68.4,"t":1,"y":64.4,"a":1,"yd":64.4,"j":-0.466},{"p":54.4,"t":1,"y":54.3,"a":1,"yd":54.3,"j":-0.228},{"p":79.8,"t":0,"y":65.9,"a":1,"yd":70.9,"j":-0.973},{"p":56.5,"t":0,"y":50.5,"a":0,"yd":50.5,"j":-0.235},{"p":50.9,"t":1,"y":52.6,"a":0,"yd":47.6,"j":0.739},{"p":82,"t":0,"y":70.4,"a":1,"yd":75.4,"j":-0.319},{"p":75.5,"t":0,"y":71.2,"a":0,"yd":71.2,"j":-0.036},{"p":80.4,"t":0,"y":70.8,"a":1,"yd":75.8,"j":0.199},{"p":78.5,"t":0,"y":74.5,"a":0,"yd":74.5,"j":-0.013},{"p":72.2,"t":1,"y":78.6,"a":0,"yd":73.6,"j":-0.628},{"p":61.1,"t":0,"y":61.9,"a":0,"yd":61.9,"j":0.655},{"p":68,"t":1,"y":70.7,"a":1,"yd":70.7,"j":0.337},{"p":68.9,"t":1,"y":72.9,"a":0,"yd":67.9,"j":0.588},{"p":67.6,"t":1,"y":71.2,"a":1,"yd":71.2,"j":-0.784},{"p":77.8,"t":0,"y":67.6,"a":0,"yd":67.6,"j":0.447},{"p":63.4,"t":0,"y":63.3,"a":0,"yd":63.3,"j":-0.177},{"p":78.7,"t":0,"y":71.2,"a":1,"yd":76.2,"j":0.642},{"p":63.1,"t":1,"y":68.3,"a":0,"yd":63.3,"j":0.294},{"p":80.6,"t":0,"y":70.8,"a":1,"yd":75.8,"j":0.566},{"p":78.7,"t":0,"y":67.8,"a":0,"yd":67.8,"j":0.106},{"p":93.3,"t":0,"y":88.3,"a":1,"yd":93.3,"j":0.059},{"p":75.4,"t":0,"y":68,"a":0,"yd":68,"j":0.579},{"p":67.6,"t":0,"y":73.5,"a":0,"yd":73.5,"j":-0.953},{"p":54.5,"t":1,"y":55.3,"a":1,"yd":55.3,"j":-0.046},{"p":87.8,"t":0,"y":80.2,"a":1,"yd":85.2,"j":0.465},{"p":64.8,"t":1,"y":65,"a":1,"yd":65,"j":0.385},{"p":76.1,"t":1,"y":72.1,"a":1,"yd":72.1,"j":-0.045},{"p":63.4,"t":1,"y":61,"a":0,"yd":56,"j":0.722},{"p":61,"t":0,"y":60.5,"a":1,"yd":65.5,"j":-0.124},{"p":71.1,"t":0,"y":58.3,"a":0,"yd":58.3,"j":-0.51},{"p":70.9,"t":0,"y":62.9,"a":1,"yd":67.9,"j":-0.859},{"p":67.8,"t":0,"y":59.5,"a":0,"yd":59.5,"j":-0.801},{"p":68.8,"t":0,"y":72.8,"a":0,"yd":72.8,"j":-0.367},{"p":68.5,"t":1,"y":86.3,"a":1,"yd":86.3,"j":0.037},{"p":85.8,"t":0,"y":69.8,"a":1,"yd":74.8,"j":0.324},{"p":68.8,"t":1,"y":69.1,"a":0,"yd":64.1,"j":-0.186},{"p":61.9,"t":1,"y":70.4,"a":0,"yd":65.4,"j":0.826},{"p":67.6,"t":1,"y":68.1,"a":0,"yd":63.1,"j":-0.413},{"p":64.9,"t":1,"y":65.6,"a":1,"yd":65.6,"j":-0.082},{"p":70.8,"t":0,"y":60.4,"a":1,"yd":65.4,"j":-0.335},{"p":70.8,"t":0,"y":63.7,"a":0,"yd":63.7,"j":0.302},{"p":75.1,"t":0,"y":60.3,"a":0,"yd":60.3,"j":-0.484},{"p":72.9,"t":0,"y":66.3,"a":0,"yd":66.3,"j":-0.043},{"p":80.3,"t":1,"y":72.5,"a":1,"yd":72.5,"j":0.533},{"p":104.9,"t":0,"y":90.8,"a":1,"yd":95.8,"j":-0.832},{"p":91.1,"t":0,"y":76.6,"a":1,"yd":81.6,"j":0.751},{"p":68.7,"t":1,"y":75.1,"a":0,"yd":70.1,"j":-0.322},{"p":73.7,"t":0,"y":66.5,"a":0,"yd":66.5,"j":0.679},{"p":74.6,"t":1,"y":74.3,"a":0,"yd":69.3,"j":-0.307},{"p":54.8,"t":1,"y":52.5,"a":0,"yd":47.5,"j":-0.332},{"p":70.6,"t":1,"y":61.5,"a":1,"yd":61.5,"j":-0.047},{"p":53.6,"t":1,"y":48.7,"a":1,"yd":48.7,"j":0.784},{"p":80.6,"t":0,"y":72.5,"a":0,"yd":72.5,"j":0.729},{"p":61.5,"t":1,"y":72.9,"a":0,"yd":67.9,"j":-0.22},{"p":85.3,"t":0,"y":71.9,"a":0,"yd":71.9,"j":0.555},{"p":73.7,"t":0,"y":67.5,"a":0,"yd":67.5,"j":0.921},{"p":80,"t":0,"y":74.9,"a":0,"yd":74.9,"j":-0.131},{"p":73.2,"t":0,"y":60.3,"a":1,"yd":65.3,"j":0.425},{"p":51,"t":1,"y":64.6,"a":1,"yd":64.6,"j":-0.2},{"p":57.1,"t":1,"y":55.4,"a":1,"yd":55.4,"j":-0.349},{"p":75.4,"t":0,"y":62.3,"a":0,"yd":62.3,"j":0.514},{"p":61.3,"t":1,"y":59,"a":0,"yd":54,"j":-0.595},{"p":63.1,"t":1,"y":64.9,"a":0,"yd":59.9,"j":0.422},{"p":68.2,"t":1,"y":68.3,"a":0,"yd":63.3,"j":-0.757},{"p":52.4,"t":1,"y":60.7,"a":1,"yd":60.7,"j":-0.509},{"p":60.4,"t":1,"y":59,"a":1,"yd":59,"j":-0.713},{"p":55.4,"t":1,"y":60.9,"a":1,"yd":60.9,"j":-0.521},{"p":71.2,"t":1,"y":71.7,"a":1,"yd":71.7,"j":-0.882},{"p":62,"t":1,"y":59.6,"a":0,"yd":54.6,"j":0.285},{"p":67.6,"t":0,"y":59.3,"a":1,"yd":64.3,"j":0.753},{"p":60.3,"t":1,"y":65.9,"a":0,"yd":60.9,"j":0.558},{"p":74.1,"t":0,"y":57,"a":1,"yd":62,"j":0.595},{"p":62.9,"t":1,"y":62.7,"a":1,"yd":62.7,"j":-0.089},{"p":70.4,"t":0,"y":60.4,"a":1,"yd":65.4,"j":-0.18},{"p":49.6,"t":1,"y":48,"a":1,"yd":48,"j":0.622},{"p":79.8,"t":0,"y":74.2,"a":0,"yd":74.2,"j":0.21},{"p":56.4,"t":1,"y":55.3,"a":0,"yd":50.3,"j":0.309},{"p":85.9,"t":0,"y":67.4,"a":0,"yd":67.4,"j":-0.294},{"p":72.3,"t":0,"y":68.8,"a":0,"yd":68.8,"j":-0.459},{"p":70.1,"t":0,"y":54.7,"a":0,"yd":54.7,"j":0.985},{"p":75.4,"t":0,"y":62,"a":0,"yd":62,"j":0.267},{"p":83.4,"t":0,"y":74.9,"a":0,"yd":74.9,"j":-0.574},{"p":78.1,"t":0,"y":72.7,"a":1,"yd":77.7,"j":-0.741},{"p":60,"t":1,"y":58.8,"a":0,"yd":53.8,"j":-0.044},{"p":86.5,"t":0,"y":80,"a":0,"yd":80,"j":0.848},{"p":51.9,"t":1,"y":53.5,"a":1,"yd":53.5,"j":0.198},{"p":69.2,"t":1,"y":72.2,"a":0,"yd":67.2,"j":0.952},{"p":76,"t":0,"y":61.7,"a":0,"yd":61.7,"j":0.464},{"p":71.2,"t":0,"y":67.2,"a":0,"yd":67.2,"j":-0.287},{"p":63.2,"t":1,"y":64.5,"a":1,"yd":64.5,"j":-0.137},{"p":59.2,"t":1,"y":59.2,"a":1,"yd":59.2,"j":-0.704},{"p":79,"t":1,"y":77.9,"a":1,"yd":77.9,"j":-0.974},{"p":67.6,"t":0,"y":57,"a":1,"yd":62,"j":0.431},{"p":69.3,"t":1,"y":67.6,"a":0,"yd":62.6,"j":-0.794},{"p":70.6,"t":1,"y":69.3,"a":0,"yd":64.3,"j":-0.107},{"p":61.2,"t":1,"y":72.7,"a":0,"yd":67.7,"j":0.28},{"p":57.8,"t":0,"y":59.8,"a":0,"yd":59.8,"j":0.984},{"p":69.4,"t":0,"y":63.8,"a":1,"yd":68.8,"j":-0.009},{"p":65.9,"t":1,"y":64.7,"a":1,"yd":64.7,"j":-0.031},{"p":77.5,"t":0,"y":63.7,"a":1,"yd":68.7,"j":-0.653},{"p":61.5,"t":1,"y":55,"a":1,"yd":55,"j":0.51},{"p":84.1,"t":0,"y":71.2,"a":0,"yd":71.2,"j":-0.092},{"p":64.2,"t":1,"y":66.6,"a":0,"yd":61.6,"j":0.022},{"p":67.9,"t":1,"y":67.9,"a":0,"yd":62.9,"j":-0.585},{"p":60.2,"t":1,"y":60.6,"a":0,"yd":55.6,"j":-0.543},{"p":53.6,"t":1,"y":51.9,"a":1,"yd":51.9,"j":0.191},{"p":73,"t":0,"y":63.1,"a":1,"yd":68.1,"j":0.15},{"p":76.1,"t":0,"y":71,"a":1,"yd":76,"j":-0.846},{"p":63.2,"t":1,"y":69.9,"a":0,"yd":64.9,"j":-0.929},{"p":73.6,"t":0,"y":61.1,"a":0,"yd":61.1,"j":0.286},{"p":85.1,"t":0,"y":79.4,"a":1,"yd":84.4,"j":0.857},{"p":70.5,"t":1,"y":68.2,"a":1,"yd":68.2,"j":0.196},{"p":83,"t":0,"y":70.5,"a":0,"yd":70.5,"j":0.122},{"p":67,"t":1,"y":60.9,"a":1,"yd":60.9,"j":0.052},{"p":62.9,"t":1,"y":78.8,"a":0,"yd":73.8,"j":0.97},{"p":50.2,"t":1,"y":54.3,"a":1,"yd":54.3,"j":0.015},{"p":74,"t":0,"y":62.5,"a":1,"yd":67.5,"j":0.366},{"p":80.9,"t":0,"y":63.7,"a":0,"yd":63.7,"j":0.203},{"p":55.1,"t":1,"y":59.2,"a":0,"yd":54.2,"j":-0.522},{"p":66.3,"t":1,"y":71.9,"a":1,"yd":71.9,"j":-0.484},{"p":58.2,"t":1,"y":66.2,"a":1,"yd":66.2,"j":0.459},{"p":60.5,"t":1,"y":61.8,"a":1,"yd":61.8,"j":-0.095},{"p":55.1,"t":1,"y":64.6,"a":1,"yd":64.6,"j":-0.65},{"p":54.3,"t":0,"y":55.1,"a":0,"yd":55.1,"j":0.493},{"p":55.4,"t":1,"y":47.9,"a":0,"yd":42.9,"j":-0.79},{"p":49.5,"t":1,"y":57.7,"a":1,"yd":57.7,"j":0.729},{"p":60.1,"t":1,"y":62.4,"a":1,"yd":62.4,"j":0.229},{"p":75.3,"t":0,"y":60.3,"a":0,"yd":60.3,"j":0.114},{"p":89.7,"t":0,"y":87.2,"a":1,"yd":92.2,"j":-0.342},{"p":91.2,"t":0,"y":81.7,"a":1,"yd":86.7,"j":-0.094},{"p":55.7,"t":1,"y":59.4,"a":0,"yd":54.4,"j":0.001},{"p":70.2,"t":0,"y":67,"a":1,"yd":72,"j":-0.638},{"p":58.9,"t":1,"y":64.6,"a":1,"yd":64.6,"j":0.059},{"p":81.3,"t":0,"y":69.9,"a":1,"yd":74.9,"j":-0.849},{"p":81.3,"t":1,"y":80.5,"a":0,"yd":75.5,"j":-0.444},{"p":52.9,"t":1,"y":52.7,"a":1,"yd":52.7,"j":-0.575},{"p":82.7,"t":0,"y":69.9,"a":0,"yd":69.9,"j":-0.43},{"p":73,"t":1,"y":73.3,"a":1,"yd":73.3,"j":0.79},{"p":75.2,"t":0,"y":70.2,"a":1,"yd":75.2,"j":-0.108},{"p":66.4,"t":1,"y":57.2,"a":1,"yd":57.2,"j":0.56},{"p":67.1,"t":0,"y":56.7,"a":1,"yd":61.7,"j":0.761},{"p":73.5,"t":0,"y":57.7,"a":1,"yd":62.7,"j":-0.174},{"p":75.7,"t":0,"y":67.8,"a":1,"yd":72.8,"j":-0.872},{"p":55.8,"t":1,"y":62.6,"a":0,"yd":57.6,"j":-0.329},{"p":72.9,"t":0,"y":59.5,"a":0,"yd":59.5,"j":0.447},{"p":88.1,"t":0,"y":79.9,"a":0,"yd":79.9,"j":-0.325},{"p":72,"t":1,"y":69.2,"a":1,"yd":69.2,"j":0.261},{"p":77,"t":1,"y":71.4,"a":1,"yd":71.4,"j":0.681},{"p":60.6,"t":1,"y":57.1,"a":0,"yd":52.1,"j":0.712},{"p":81.5,"t":0,"y":70,"a":1,"yd":75,"j":-0.217},{"p":75.9,"t":1,"y":76.1,"a":0,"yd":71.1,"j":-0.239},{"p":78.1,"t":0,"y":67.5,"a":0,"yd":67.5,"j":0.791},{"p":81.5,"t":0,"y":75.5,"a":0,"yd":75.5,"j":0.289},{"p":44.1,"t":1,"y":55.6,"a":0,"yd":50.6,"j":0.482},{"p":77.2,"t":0,"y":67.9,"a":1,"yd":72.9,"j":0.211},{"p":68.3,"t":0,"y":54.9,"a":1,"yd":59.9,"j":0.806},{"p":62.9,"t":1,"y":67,"a":0,"yd":62,"j":-0.413},{"p":76.7,"t":0,"y":75.8,"a":0,"yd":75.8,"j":-0.617},{"p":91.3,"t":0,"y":69.8,"a":0,"yd":69.8,"j":0.773},{"p":69.4,"t":1,"y":62.6,"a":0,"yd":57.6,"j":0.007},{"p":53.7,"t":1,"y":58.1,"a":0,"yd":53.1,"j":0.754},{"p":87.3,"t":0,"y":71,"a":0,"yd":71,"j":-0.622},{"p":65.6,"t":1,"y":71,"a":1,"yd":71,"j":0.516},{"p":76.9,"t":0,"y":65.2,"a":1,"yd":70.2,"j":0.449},{"p":63,"t":1,"y":63.6,"a":0,"yd":58.6,"j":0.887},{"p":82.4,"t":0,"y":69.7,"a":1,"yd":74.7,"j":0.095},{"p":68.1,"t":1,"y":63.7,"a":1,"yd":63.7,"j":0.423},{"p":51.5,"t":1,"y":54.6,"a":1,"yd":54.6,"j":-0.222},{"p":62.1,"t":1,"y":64.6,"a":1,"yd":64.6,"j":-0.798},{"p":75.2,"t":0,"y":62.8,"a":1,"yd":67.8,"j":0.855},{"p":74,"t":0,"y":66.3,"a":0,"yd":66.3,"j":-0.434},{"p":86.4,"t":0,"y":79.3,"a":1,"yd":84.3,"j":0.181},{"p":58.1,"t":1,"y":56.4,"a":1,"yd":56.4,"j":-0.779},{"p":69.9,"t":1,"y":62.6,"a":0,"yd":57.6,"j":0.681},{"p":68.8,"t":0,"y":55.4,"a":0,"yd":55.4,"j":-0.364},{"p":58.9,"t":1,"y":61.8,"a":1,"yd":61.8,"j":0.566}];</script>
+<div class="w701tut" id="tut-widget">
+<style>
+.w701tut { max-width: 680px; margin: 1em 0 1.5em; font-family: inherit; }
+.w701tut .tut-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.w701tut button { flex: 1 1 260px; padding: 8px 10px; font-size: 16px; border: 2px solid #2c3e50;
+  border-radius: 6px; background: #fff; color: #2c3e50; cursor: pointer; }
+.w701tut button[aria-pressed="true"] { background: #2c3e50; color: #fff; }
+.w701tut svg { width: 100%; height: auto; display: block; }
+.w701tut .tut-dot { transition: transform 1.2s ease; stroke: #fff; stroke-width: 0.6; }
+.w701tut .tut-mean { transition: transform 1.2s ease; }
+.w701tut .tut-mean line { stroke: #111; stroke-width: 3; }
+.w701tut .tut-mean text { font-size: 15px; font-weight: bold; fill: #111; }
+.w701tut .tut-axis text { font-size: 14px; fill: #333; }
+.w701tut .tut-axis line { stroke: #ccc; }
+.w701tut .tut-col { font-size: 17px; font-weight: bold; fill: #2c3e50; text-anchor: middle; }
+.w701tut .tut-result { font-size: 18px; margin: 6px 0 0; min-height: 2.8em; }
+@media (prefers-reduced-motion: reduce) {
+  .w701tut .tut-dot, .w701tut .tut-mean { transition: none; }
+}
+</style>
+<div class="tut-buttons">
+  <button type="button" id="tut-see" aria-pressed="true">Seeing: teachers choose who is tutored</button>
+  <button type="button" id="tut-do" aria-pressed="false">Doing: we assign tutoring by coin flip</button>
+</div>
+<svg id="tut-svg" viewBox="0 0 680 430" role="img"
+     aria-label="Exam scores of students who were and were not tutored"></svg>
+<p class="tut-result" id="tut-result" aria-live="polite"></p>
+<script>
+(function () {
+  // One row per student, from the page's R code (see widget() in _widget.R):
+  // p = last year's score, t = tutored (teachers choose), y = exam score,
+  // a = tutored (coin flip), yd = exam score under the coin flip, j = sideways jitter
+  var data = (window.widgetData || {}).tutoring, NS = "http://www.w3.org/2000/svg";
+  if (!data) {
+    document.getElementById("tut-result").textContent =
+      "No data: call widget(\"tutoring.html\", data = ...) from R.";
+    return;
+  }
+  var svg = document.getElementById("tut-svg");
+  var W = 680, top = 20, bottom = 350, left = 70;
+  var yMin = 40, yMax = 100, colX = [250, 510], spread = 85;
+  function ypx(v) { return bottom - (v - yMin) / (yMax - yMin) * (bottom - top); }
+  function el(name, attrs, parent, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  // colour by last year's score: orange (low) to dark blue (high)
+  var pMin = 45, pMax = 95, lo = [240, 160, 30], hi = [20, 50, 120];
+  function colour(p) {
+    var f = Math.max(0, Math.min(1, (p - pMin) / (pMax - pMin)));
+    return "rgb(" + lo.map(function (c, i) { return Math.round(c + f * (hi[i] - c)); }).join(",") + ")";
+  }
+
+  // axis
+  var axis = el("g", { "class": "tut-axis" });
+  for (var v = yMin; v <= yMax; v += 10) {
+    el("line", { x1: left, x2: W - 20, y1: ypx(v), y2: ypx(v) }, axis);
+    el("text", { x: left - 8, y: ypx(v) + 5, "text-anchor": "end" }, axis, v);
+  }
+  el("text", { x: 18, y: (top + bottom) / 2, "text-anchor": "middle",
+               transform: "rotate(-90 18 " + (top + bottom) / 2 + ")" }, axis, "Exam score");
+  el("text", { x: colX[0], y: bottom + 28, "class": "tut-col" }, svg, "Not tutored");
+  el("text", { x: colX[1], y: bottom + 28, "class": "tut-col" }, svg, "Tutored");
+
+  // legend
+  var defs = el("defs", {}), grad = el("linearGradient", { id: "tut-grad" }, defs);
+  el("stop", { offset: "0%", "stop-color": colour(pMin) }, grad);
+  el("stop", { offset: "100%", "stop-color": colour(pMax) }, grad);
+  var lg = el("g", { "class": "tut-axis" });
+  el("text", { x: 150, y: 412, "text-anchor": "end" }, lg, "Dot color: last year's score");
+  el("text", { x: 196, y: 412, "text-anchor": "end" }, lg, "low");
+  el("rect", { x: 202, y: 400, width: 150, height: 14, fill: "url(#tut-grad)" }, lg);
+  el("text", { x: 358, y: 412 }, lg, "high");
+  lg.setAttribute("transform", "translate(130 0)");
+
+  var dots = data.map(function (s) {
+    return el("circle", { r: 5, cx: 0, cy: 0, fill: colour(s.p), "class": "tut-dot" });
+  });
+  var means = [0, 1].map(function () {
+    var g = el("g", { "class": "tut-mean" });
+    el("line", { x1: -spread - 12, x2: spread + 12, y1: 0, y2: 0 }, g);
+    el("text", { x: spread + 16, y: 5 }, g, "");
+    return g;
+  });
+
+  function show(doing) {
+    var sum = [0, 0], cnt = [0, 0];
+    data.forEach(function (s, i) {
+      var g = doing ? s.a : s.t, y = doing ? s.yd : s.y;
+      sum[g] += y; cnt[g] += 1;
+      dots[i].style.transform = "translate(" + (colX[g] + s.j * spread) + "px," + ypx(y) + "px)";
+    });
+    var m = [sum[0] / cnt[0], sum[1] / cnt[1]];
+    means.forEach(function (g, k) {
+      g.style.transform = "translate(" + colX[k] + "px," + ypx(m[k]) + "px)";
+      g.querySelector("text").textContent = m[k].toFixed(1);
+    });
+    var diff = m[1] - m[0];
+    document.getElementById("tut-result").innerHTML =
+      (doing ? "We flipped a coin for each student. " : "Teachers chose who was tutored. ") +
+      "Tutored students scored <strong>" + Math.abs(diff).toFixed(1) + " points " +
+      (diff < 0 ? "lower" : "higher") + "</strong> on average than students who were not tutored.";
+    document.getElementById("tut-see").setAttribute("aria-pressed", String(!doing));
+    document.getElementById("tut-do").setAttribute("aria-pressed", String(doing));
+  }
+  document.getElementById("tut-see").addEventListener("click", function () { show(false); });
+  document.getElementById("tut-do").addEventListener("click", function () { show(true); });
+  show(false);
+})();
+</script>
+</div>
+<p>When teachers choose, tutored students score 3.4 points
+<em>lower</em> than the others. The regression
+<code>lm(score ~ tutored)</code> gives the same number, a coefficient of
+-3.4. A principal reading that coefficient as the effect of tutoring
+might cancel a program that works!</p>
+<p>Most of the tutored dots are orange. Teachers sent the students with
+low scores last year, and those students would have scored low this year
+with or without tutoring. The tutored group started behind, and 5 points
+was not enought to close the gap.</p>
+<p>When we flip a coin instead, the same students, with the same scores
+last year and the same luck on exam day, end up in two groups that look
+alike except for tutoring. Now tutored students score 4.9 points higher,
+close to the true 5.</p>
+<p>Both numbers are correct answers, to two different questions:</p>
+<table>
+<colgroup>
+<col width="8%" />
+<col width="41%" />
+<col width="41%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Question</th>
+<th>In symbols</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Seeing</td>
+<td>How do the scores of tutored and untutored students differ?</td>
+<td><span class="math inline">\(E[\text{score} \mid \text{tutored} = 1]
+- E[\text{score} \mid \text{tutored} = 0]\)</span></td>
+<td>-3.4</td>
+</tr>
+<tr class="even">
+<td>Doing</td>
+<td>How would scores change if we tutored a student?</td>
+<td><span class="math inline">\(E[\text{score} \mid do(\text{tutored} =
+1)] - E[\text{score} \mid do(\text{tutored} = 0)]\)</span></td>
+<td>+5</td>
+</tr>
+</tbody>
+</table>
+<p>The symbol <span class="math inline">\(do(\cdot)\)</span> means we
+set the variable ourselves instead of watching what value it takes. We
+will use it all semester.</p>
+<p>In this example we could run the experiment. Most of the time we
+can’t: nobody assigns climate, drought or human population growth by
+coin flip. Much of this course is about what we would have to know or
+assume to get the “doing” answer from “seeing” data.</p>
+</div>
+<div id="the-ladder-of-causation" class="section level1">
+<h1>The ladder of causation</h1>
+<p>Pearl and Mackenzie sort questions onto three rungs.</p>
+<table>
+<colgroup>
+<col width="21%" />
+<col width="18%" />
+<col width="36%" />
+<col width="23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rung</th>
+<th>What we are doing</th>
+<th>The question</th>
+<th>In symbols</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Association</td>
+<td>Seeing</td>
+<td>How does Y differ among units with different X?</td>
+<td><span class="math inline">\(E[Y \mid X = x]\)</span></td>
+</tr>
+<tr class="even">
+<td>2. Intervention</td>
+<td>Doing</td>
+<td>What happens to Y if we set X to x?</td>
+<td><span class="math inline">\(E[Y \mid do(X = x)]\)</span></td>
+</tr>
+<tr class="odd">
+<td>3. Counterfactual</td>
+<td>Imagining</td>
+<td>For this unit, where we saw what happened, what would Y have been
+had X been different?</td>
+<td>(Week 6)</td>
+</tr>
+</tbody>
+</table>
+<p>The same topic can be asked about on any rung:</p>
+<table style="width:99%;">
+<colgroup>
+<col width="14%" />
+<col width="28%" />
+<col width="28%" />
+<col width="28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Rung 1: seeing</th>
+<th>Rung 2: doing</th>
+<th>Rung 3: imagining</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Education</td>
+<td>Do tutored students score lower?</td>
+<td>Would scores rise if the school tutored everyone?</td>
+<td>Maria was tutored and passed. Would she have passed without
+tutoring?</td>
+</tr>
+<tr class="even">
+<td>Wildlife</td>
+<td>Do sage-grouse nests fail more often where ravens are common?</td>
+<td>Would nest success rise if we removed ravens?</td>
+<td>This lek disappeared after a power line brought ravens. Would it
+have persisted without the line?</td>
+</tr>
+<tr class="odd">
+<td>Archaeology</td>
+<td>Are deer bones rarer in sites from periods of dense settlement?</td>
+<td>Does heavier hunting reduce deer abundance?</td>
+<td>Would deer have declined in northeastern California had human
+populations not grown?</td>
+</tr>
+<tr class="even">
+<td>Medicine</td>
+<td>Do people who take aspirin daily have fewer heart attacks?</td>
+<td>Would heart attacks fall if doctors prescribed daily aspirin?</td>
+<td>My father took aspirin and never had a heart attack. Would he have
+had one without it?</td>
+</tr>
+</tbody>
+</table>
+<p>We can answer a rung 1 question from data alone, given enough of
+it.</p>
+<p>To answer a rung 2 question we need either an experiment, where we do
+the “doing” ourselves, or observational data plus assumptions about how
+those data came about. In the tutoring example the assumption we were
+missing was how teachers chose students. More data of the same kind
+wouldn’t have helped: with a million students, tutored students would
+still score lower.</p>
+<p>A rung 3 question is about a particular unit and an outcome that has
+already happened. An experiment gives averages over groups, so it
+doesn’t fully answer one. The coin-flip experiment says tutoring adds
+about 5 points on average, but it can’t show us Maria’s score in the
+world where she wasn’t tutored. Many questions in archaeology,
+conservation, law and medicine are rung 3 questions: they ask about one
+population, one society or one patient.</p>
+</div>
+<div id="prediction-and-causation" class="section level1">
+<h1>Prediction and causation</h1>
+<p>Knowing who was tutored helps us predict exam scores, because tutored
+students tend to score lower. If the school wants to predict which
+students will fail, tutoring status belongs in the model, and AIC would
+agree.</p>
+<p>AIC ranks models by how well we expect them to predict new data from
+the same system. It doesn’t ask whether a coefficient equals the effect
+of changing that variable. A model can predict well and still have a
+coefficient with the wrong sign for the “doing” question, as the
+tutoring coefficient does.</p>
+<p>When you fit a model, decide first which kind of question you are
+asking. “Which students will fail?” is a rung 1 question, and a good
+predictive model answers it. “What should we do about it?” is a rung 2
+question.</p>
+</div>
+<div id="correlation-is-not-causation" class="section level1">
+<h1>“Correlation is not causation”</h1>
+<p>We all learned this rule, and it is true, but it only says what we
+can’t conclude. In practice many of us deal with it by changing the
+verbs. We write that X is “associated with”, “linked to” or “a driver
+of” Y, and then the discussion section recommends managing X.</p>
+<p>Readers and managers will read a causal claim into such a paper
+whether we make one or not. It is better to state the causal question,
+write down what we are assuming about how the data came about, and let
+readers judge the assumptions. Starting in Week 3 we will write those
+assumptions as a diagram.</p>
+</div>
+<div id="where-the-course-goes" class="section level1">
+<h1>Where the course goes</h1>
+<ul>
+<li>Weeks 2 to 6: what a cause is, and how to draw and read causal
+diagrams (DAGs).</li>
+<li>Weeks 7 to 9: study designs and models for estimating effects, from
+experiments to structural equation models.</li>
+<li>Weeks 10 to 12: systems that change over time and have
+feedback.</li>
+<li>Weeks 13 to 15: your own project, a causal diagram of your study
+system.</li>
+</ul>
+</div>
+<div id="discussion-questions" class="section level1">
+<h1>Discussion questions</h1>
+<p>For our discussion of the Introduction and Chapter 1 of <em>The Book
+of Why</em>:</p>
+<ol style="list-style-type: decimal">
+<li><p>Pearl says “data are profoundly dumb.” Can more data, or better
+data, ever move us from rung 1 to rung 2?</p></li>
+<li><p>Pearl claims that statistics banned causal language for most of
+the twentieth century. Does that match how you were taught? Which words
+does your field use in place of “cause”?</p></li>
+<li><p>When is a prediction all a manager needs? Think of a decision in
+your field that needs a rung 2 answer.</p></li>
+<li><p>Think of a rung 3 question in your field. What evidence could
+bear on it?</p></li>
+</ol>
+</div>
+<div id="try-it-in-r-optional" class="section level1">
+<h1>Try it in R (optional)</h1>
+<p>This is the code behind the example. Each line creates one variable
+from the variables that cause it.</p>
+<pre class="r"><code>set.seed(701)
+n &lt;- 200                                             # students in the school
+
+prior   &lt;- rnorm(n, 70, 10)                          # last year&#39;s score (no parents)
+tutored &lt;- rbinom(n, 1, plogis(-(prior - 70) / 5))   # prior -&gt; tutored: teachers send
+                                                     #   students who struggled
+luck    &lt;- rnorm(n, 0, 5)                            # everything else that affects the exam
+score   &lt;- 15 + 0.7 * prior + 5 * tutored + luck     # prior -&gt; score and tutored -&gt; score
+
+# seeing: compare the students who were and weren&#39;t tutored
+seeing &lt;- coef(lm(score ~ tutored))[&quot;tutored&quot;]
+
+# doing: assign tutoring by coin flip, keeping the same students and the same luck
+assigned &lt;- rbinom(n, 1, 0.5)                        # no parents
+score_do &lt;- 15 + 0.7 * prior + 5 * assigned + luck
+doing &lt;- coef(lm(score_do ~ assigned))[&quot;assigned&quot;]</code></pre>
+<pre class="r"><code>seeing</code></pre>
+<pre><code>  tutored 
+-3.398515 </code></pre>
+<pre class="r"><code>doing</code></pre>
+<pre><code>assigned 
+4.877821 </code></pre>
+<p>Things to try:</p>
+<ul>
+<li>Change <code>-(prior - 70) / 5</code> to <code>0 * prior</code>, so
+that teachers ignore last year’s score. What happens to
+<code>seeing</code>?</li>
+<li>Raise <code>n</code> to 100000. Does <code>seeing</code> get closer
+to 5?</li>
+<li>Fit <code>lm(score ~ tutored + prior)</code>. What is the
+coefficient on <code>tutored</code> now? In Week 5 we’ll see when adding
+a covariate like this works and when it makes things worse.</li>
+</ul>
+</div>
+
+<div id="ai-use" style="margin: 3em 0 1.5em; padding: 0.8em 1em; border-top: 1px solid #ddd; color: #666; font-size: 0.9em;">
+<strong>AI use.</strong> Kevin Shoemaker drafted parts of this page (text, code, figures, widgets) with help from an AI assistant (Claude, by Anthropic), then reviewed and tested all of it. Please let us know if you find any errors!
+</div>
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

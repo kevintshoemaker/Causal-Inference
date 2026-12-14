@@ -33,9 +33,6 @@ Course readings (journal articles and book chapters) are posted on WebCampus.
   (Woodward), in the *Stanford Encyclopedia of Philosophy*.
 - [Statistical Rethinking](https://xcelab.net/rm/) (McElreath): book page, with
   links to the free video lectures.
-- [A First Course in Causal Inference](https://arxiv.org/abs/2305.18793) (Ding):
-  free lecture notes on arXiv from a UC Berkeley course. More mathematical than
-  this course, with proofs, code and data.
 
 # Reading lists and other courses
 

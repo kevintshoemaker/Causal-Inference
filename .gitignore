@@ -3,10 +3,17 @@ planning/
 
 # local tooling
 .claude/
+__pycache__/
+
+# RStudio and R session files (the .Rproj file itself is tracked)
+.Rproj.user/
 .Rhistory
 .RData
-.Rproj.user/
-__pycache__/
+.Ruserdata
+.httr-oauth
+rsconnect/
+# knitr caches (figure folders, *_files/, are not ignored: published pages may need them)
+*_cache/
 
 # Connor's original drafts: kept locally only
 syllabus/archive/Causality*Syllabus*.docx

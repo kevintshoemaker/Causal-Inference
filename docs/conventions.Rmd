@@ -1,0 +1,429 @@
+---
+title: "DAG and notation conventions"
+author: "NRES 701A"
+date: "Spring 2027"
+output:
+  html_document:
+    theme: flatly
+    toc: yes
+    toc_float: yes
+    toc_depth: 2
+---
+
+```{r setup, include = FALSE}
+source("_dag_svg.R")
+N <- function(...) data.frame(..., stringsAsFactors = FALSE)
+```
+
+This page lists the symbols and notation we use all semester, in lectures, exercises, the
+figures on this site and your own DAGs. You can draw all of them with a pencil.
+
+Each item is tagged with the week we teach it, so early in the semester much of this page won't
+make sense yet. Come back to it as the course goes on.
+
+[How this page was made](#ai-use)
+
+# The short version
+
+| Element | How we draw or write it | Week |
+|--------------------|--------------------|---|
+| Observed (measured) variable | A bare label, no shape | 3 |
+| Direct causal effect | An arrow, from cause to effect | 3 |
+| Layout | Causes on the left, effects on the right | 3 |
+| Feedback loop | Unrolled over time, with time subscripts: X<sub>t</sub> → Y<sub>t+1</sub> | 3 |
+| Error term | Usually left out; drawn as ε<sub>Y</sub> → Y only when we need it | 3–4 |
+| Unmeasured variable | **Circled**, usually named U | 4 |
+| Variable we condition on (adjust for, select on) | **Boxed** | 4–5 |
+| Direction of an effect (optional) | **+** or **−** on the arrow; **?** if unknown | 4 |
+| Effect that changes direction (optional) | **∩** (rises, then falls) or **∪** (falls, then rises) on the arrow | 4 |
+| Interaction (optional) | Not drawn as a symbol; write X × Z beside the outcome | 6 |
+| Unmeasured common cause, shorthand | A dashed two-headed arc | 8 |
+| Latent construct (measured only through indicators) | **Circled**, with arrows to its measured indicators | 9 |
+
+# Layout
+
+*Week 3.*
+
+Draw causes to the left of their effects, so that time runs left to right. Put the exposure (the
+cause we care about) on the left and the outcome on the right. Confounders go above the line from
+exposure to outcome, mediators go on it and colliders go below it, so a reader can tell each
+variable's role from where it sits.
+
+```{r layout, echo = FALSE}
+dag_svg(
+  N(id = c("C", "X", "M", "Y", "K"),
+    label = c("Confounder", "Exposure", "Mediator", "Outcome", "Collider"),
+    x = c(280, 70, 280, 490, 280), y = c(35, 110, 110, 110, 185), type = "obs"),
+  N(from = c("C", "C", "X", "M", "X", "Y"), to = c("X", "Y", "M", "Y", "K", "K")),
+  height = 210)
+```
+
+In abstract examples we call the exposure X and the outcome Y. In applied examples we use real
+names.
+
+# Observed, unmeasured and latent variables
+
+*Observed variables: Week 3. Unmeasured variables: Week 4. Latent constructs: Week 9.*
+
+Draw **observed** variables as bare labels. Most variables in a DAG are observed, and leaving
+them plain keeps the graph readable.
+
+**Unmeasured** (unobserved) variables are circled. We usually call a generic unmeasured cause U.
+Here U might be site productivity, which affects both how heavily a site is grazed and how much
+plant cover it has, but which nobody measured:
+
+```{r unmeasured, echo = FALSE}
+dag_svg(
+  N(id = c("U", "X", "Y"), label = c("U", "Grazing", "Plant cover"),
+    x = c(280, 90, 470), y = c(40, 140, 140), type = c("unobs", "obs", "obs")),
+  N(from = c("U", "U", "X"), to = c("X", "Y", "Y")),
+  height = 175)
+```
+
+Until Week 8, when we introduce a shorthand, draw every unmeasured common cause this way: a
+circled U with an arrow into each variable it affects.
+
+In this course **latent** means what it means in structural equation models (SEM): a construct
+we can measure only through indicators, such as body condition or social status. Draw the
+construct circled, with arrows to the things we actually measure:
+
+```{r latent, echo = FALSE}
+dag_svg(
+  N(id = c("B", "I1", "I2"), label = c("Body condition", "Mass-to-length index", "Fat score"),
+    x = c(130, 430, 430), y = c(95, 45, 145), type = c("unobs", "obs", "obs")),
+  N(from = c("B", "B"), to = c("I1", "I2")),
+  height = 185)
+```
+
+The arrows point from the construct to the indicators because body condition causes the
+measurements. Adjusting for an indicator only partly adjusts for the construct, so a
+back-door path through body condition stays partly open.
+
+# Conditioning: the box
+
+*Confounders: Week 4. Colliders: Week 5. Mediators: Week 6.*
+
+A box means we **condition on** the variable: we include it as a covariate, stratify or match on
+it, or select data on it. Rainfall affects both grazing pressure and plant cover. Boxing rainfall
+means we adjust for it, as in the regression `cover ~ grazing + rainfall`:
+
+```{r adjusted, echo = FALSE}
+dag_svg(
+  N(id = c("R", "X", "Y"), label = c("Rainfall", "Grazing", "Plant cover"),
+    x = c(280, 90, 470), y = c(40, 140, 140), type = c("adj", "obs", "obs")),
+  N(from = c("R", "R", "X"), to = c("X", "Y", "Y")),
+  height = 175)
+```
+
+Conditioning on a confounder closes a back-door path, but conditioning on a **collider** opens
+one. Suppose large archaeological sites and sites near roads are both more
+likely to be recorded. If we analyze only recorded sites (selection is conditioning), site size
+and distance to the nearest road become associated, even though neither causes the other:
+
+```{r collider, echo = FALSE}
+dag_svg(
+  N(id = c("S", "D", "K"), label = c("Site size", "Distance to road", "Site recorded"),
+    x = c(110, 450, 280), y = c(45, 45, 145), type = c("obs", "obs", "adj")),
+  N(from = c("S", "D"), to = c("K", "K")),
+  height = 180)
+```
+
+Conditioning on a **mediator** blocks part of the effect we want. Fire raises soil nitrogen,
+which boosts plant growth. Adjusting for nitrogen (`growth ~ fire + nitrogen`) estimates only
+the direct effect of fire, the bowed arrow, not its total effect:
+
+```{r mediator, echo = FALSE}
+dag_svg(
+  N(id = c("X", "M", "Y"), label = c("Fire", "Soil nitrogen", "Plant growth"),
+    x = c(80, 280, 480), y = c(120, 120, 120), type = c("obs", "adj", "obs")),
+  N(from = c("X", "M", "X"), to = c("M", "Y", "Y"), curve = c(0, 0, 40)),
+  height = 160)
+```
+
+Be careful with SEM diagrams (Week 9), where a rectangle means "observed" rather than
+"conditioned on".
+
+# Signed arrows (optional)
+
+*Week 4; used again in Weeks 10–12.*
+
+You may write **+** or **−** on an arrow to say whether the cause increases or decreases the
+variable it points to, but you never have to. If you don't know the sign, write **?** or leave
+it blank rather than guess.
+
+With signs you can work out which way confounding biases an estimate. Multiply the signs along a
+back-door path: if the product is positive, the naive estimate is too high; if it is negative,
+the estimate is too low.
+
+```{r signed, echo = FALSE}
+dag_svg(
+  N(id = c("R", "X", "Y"), label = c("Rainfall", "Grazing", "Plant cover"),
+    x = c(280, 90, 470), y = c(45, 145, 145), type = "obs"),
+  N(from = c("R", "R", "X"), to = c("X", "Y", "Y"), sign = c("+", "+", "-")),
+  height = 180)
+```
+
+Here the back-door path Grazing ← Rainfall → Plant cover has signs (+)(+) = +. A regression that
+ignores rainfall will make grazing look less harmful than it really is, and possibly even
+beneficial.
+
+The rule assumes each effect runs in the same direction over the whole range of the cause, and
+it doesn't work for paths opened by conditioning on a collider. In Weeks 10–12 we use signs again
+to tell whether a feedback loop amplifies or dampens change.
+
+Some effects rise and then fall, or the reverse. If you expect that, write **∩** (rises, then
+falls) or **∪** (falls, then rises) on the arrow instead of a sign. For example, the intermediate
+disturbance hypothesis predicts that plant species richness peaks at moderate grazing:
+
+```{r hump, echo = FALSE}
+dag_svg(
+  N(id = c("X", "Y"), label = c("Grazing", "Plant species richness"),
+    x = c(110, 420), y = c(60, 60), type = "obs"),
+  N(from = "X", to = "Y", sign = "∩"),
+  width = 560, height = 100)
+```
+
+You can't use the sign rule on a path with a ∩ or ∪ arrow, because the effect has no single
+sign. A straight-line fit can also miss the effect: a symmetric hump can have a correlation near
+zero, so a linear regression, or a linear test for a missing arrow in Week 9, may wrongly suggest
+there is no effect. For that arrow, fit a curve, such as a quadratic term or a smooth (GAM).
+
+An arrow with no mark makes no claim about the shape of the effect, which could be a straight
+line, a curve or a threshold. Use ∩ or ∪ only when you expect the direction to reverse.
+
+# Feedback and time
+
+*Week 3; developed in Weeks 10–12.*
+
+A DAG can't contain a loop, since no variable can cause itself, yet many of our study systems
+have feedback between predators and prey, vegetation and fire, or wealth and land use. We handle
+feedback by **unrolling the loop over time**. Causes come before their effects, so once every
+variable carries a time subscript, every arrow points forward in time and there is no loop.
+
+A loop like this is fine as a quick sketch (we call it a *summary graph*):
+
+```{r summary-graph, echo = FALSE}
+dag_svg(
+  N(id = c("P", "Q"), label = c("Prey", "Predators"),
+    x = c(140, 400), y = c(70, 70), type = "obs"),
+  N(from = c("P", "Q"), to = c("Q", "P"), curve = c(22, 22), sign = c("+", "-")),
+  width = 540, height = 140)
+```
+
+For analysis we draw the unrolled version, a *time-indexed DAG*:
+
+```{r unrolled, echo = FALSE}
+dag_svg(
+  N(id = c("P0", "P1", "P2", "Q0", "Q1", "Q2"),
+    label = c("Prey_t", "Prey_t+1", "Prey_t+2", "Predators_t", "Predators_t+1", "Predators_t+2"),
+    x = c(80, 300, 520, 80, 300, 520), y = c(45, 45, 45, 165, 165, 165), type = "obs"),
+  N(from = c("P0", "P1", "Q0", "Q1", "P0", "P1", "Q0", "Q1"),
+    to   = c("P1", "P2", "Q1", "Q2", "Q1", "Q2", "P1", "P2"),
+    sign = c("", "", "", "", "+", "+", "-", "-"),
+    sign_at = c(.5, .5, .5, .5, .25, .25, .25, .25)),
+  width = 600, height = 205)
+```
+
+Each diagonal arrow is one half of the loop. The loop's sign is the product of the signs around
+it, here (+)(−) = −, a **negative (stabilizing) feedback**.
+
+To estimate the effect of predators on prey, we regress prey at time t+1 on predators at time t,
+adjusting for prey at time t. Week 10 starts from this lagged regression.
+
+If we measure prey and predators only once, their earlier states (the system's trajectory)
+affect both and are unmeasured confounders, so we draw them circled. A single snapshot of a
+system with feedback is the hardest case to analyze; economists call the problem
+*simultaneity*.
+
+# Error terms
+
+*Weeks 3–4.*
+
+Every variable in a causal model has an error term: everything else that affects it. We usually
+leave error terms out and assume they are independent. We draw one, small and in italics, only
+when a lesson needs it:
+
+```{r error, echo = FALSE}
+dag_svg(
+  N(id = c("X", "Y", "E"), label = c("Grazing", "Plant cover", "\u03b5_Y"),
+    x = c(110, 400, 400), y = c(110, 110, 35), type = c("obs", "obs", "error")),
+  N(from = c("X", "E"), to = c("Y", "Y")),
+  width = 520, height = 140)
+```
+
+Don't confuse the error term with a residual. The error ε<sub>Y</sub> is the gap between Y and
+its true causal mean, and we never observe it. A residual is the gap between Y and a fitted
+value, which we can always compute. Least-squares residuals are uncorrelated with the predictors
+by construction, so they can never reveal confounding; we make the case for or against
+confounding with the DAG.
+
+# Shorthand: the two-headed arc
+
+*Week 8.*
+
+Once you're used to the explicit U, you may use a shorthand: a dashed two-headed arc between two
+variables means some unmeasured variable causes both. These two graphs mean the same thing:
+
+```{r arc, echo = FALSE}
+dag_svg(
+  N(id = c("U", "X", "Y", "EQ", "X2", "Y2"),
+    label = c("U", "Grazing", "Plant cover", "=", "Grazing", "Plant cover"),
+    x = c(150, 45, 255, 330, 410, 600), y = c(40, 130, 130, 100, 130, 130),
+    type = c("unobs", "obs", "obs", "obs", "obs", "obs")),
+  N(from = c("U", "U", "X", "X2"), to = c("X", "Y", "Y", "Y2")),
+  arcs = N(from = "X2", to = "Y2", curve = 45),
+  width = 660, height = 165)
+```
+
+SEM diagrams draw the same idea as a two-headed arrow between error terms: correlated errors
+imply an unmeasured common cause.
+
+# Notation
+
+*Weeks 3–6, as tagged.*
+
+Most of this course uses DAGs and the do-operator. In Week 6 we add potential outcomes, the
+notation used by most economists and epidemiologists, along with the translations below.
+
+| Notation | Read as | Notes | Week |
+|--------------|--------------|--------------|---|
+| $E[Y]$, $\text{Var}(Y)$, $\text{Cov}(X, Y)$ | expected value (mean), variance, covariance | The building blocks | 3 |
+| $E[Y \mid X = x]$ | the mean of Y among units where X happens to be x | "Seeing." This is what a regression estimates | 3 |
+| $A \perp\!\!\!\perp B \mid C$ | A and B are independent once we know C | Conditional independence | 3 |
+| $\varepsilon_Y$ | the error term for Y | Not the residual | 3–4 |
+| $E[Y \mid do(X = x)]$ | the mean of Y if we **set** X to x | "Doing." This is usually what we want | 5 |
+| $Y(x)$ | the potential outcome: what Y would be if X were set to x | $Y(1) - Y(0)$ is one unit's effect | 6 |
+| $E[Y(1) - Y(0)]$ | the average treatment effect (ATE) | | 6 |
+
+The translations (Week 6):
+
+- $E[Y \mid do(X = x)] = E[Y(x)]$: the do-operator and potential outcomes describe the same
+  quantity.
+- If a set of covariates Z satisfies the back-door criterion, then
+  $Y(x) \perp\!\!\!\perp X \mid Z$. Economists call this condition "conditional ignorability"
+  and epidemiologists call it "conditional exchangeability." We use the DAG to judge whether it
+  holds.
+
+# Translating other conventions
+
+*dagitty: Week 3. Pearl's arcs: Week 8. SEM: Week 9.*
+
+- SEM papers and software draw observed variables as rectangles, latent variables as ovals, and
+  covariances (correlated errors) as two-headed arrows. A rectangle there means "measured", not
+  "conditioned on". They also tend to write path coefficients outcome first (p<sub>YX</sub>),
+  where we write `b_XY`, cause first.
+- dagitty marks the exposure, the outcome and adjusted variables with colors and symbols of its
+  own rather than shapes. You should be able to redraw any dagitty graph by hand in our notation.
+- Pearl uses dashed two-headed arcs from the start; we introduce them in Week 8.
+
+# Simulating data from a DAG
+
+*Week 5; interactions in Week 6.*
+
+We often simulate data from a DAG to see what confounding, collider bias or a poor choice of
+covariates does to an estimate. Our simulations follow these rules.
+
+**One line per node.** Simulate the variables in causal order, causes before effects. Each line of
+code creates one variable from its parents in the DAG and its own random noise, so you can check
+the code against the DAG arrow by arrow.
+
+**Every variable is random unless someone sets it.** Variables with no parents are drawn from a
+distribution, just like the others. We set a variable to a fixed value only to simulate an
+intervention: replacing X's line with `X <- 1` is $do(X = 1)$, and it cuts every arrow into X.
+This is why regression's "fixed X" describes an experiment. A randomized treatment is still
+random, but it is drawn independently of everything else, so it has no parents.
+
+**Each variable gets its own independent noise.** If two variables share an unmeasured cause,
+simulate that cause as an explicit U.
+
+**The true effect comes from intervening.** Each simulation says which effect it is after,
+usually the average effect $E[Y \mid do(X = x_1)] - E[Y \mid do(X = x_0)]$. We compute its true
+value by setting X to each value while keeping the same draws of the other variables, then
+compare estimates to it. This works for any shape of relationship.
+
+**Not every arrow is a straight line.** The first time we demonstrate an idea we may use straight
+lines, which make bias easy to see, but the DAG doesn't require them. Most simulations use the
+shapes we fit in practice: binary and count variables through a link function, as in a GLM, and
+saturating, threshold or ∩-shaped responses.
+
+**One problem at a time.** An estimate can go wrong because we adjusted for the wrong variables,
+which the DAG helps us avoid, or because we fitted the wrong shape of model, such as a straight
+line through a curve. A demonstration of confounding fits the right shape, so the only error left
+is the choice of covariates.
+
+**Many datasets, not one.** We repeat a simulation many times to separate bias (estimates
+centered in the wrong place) from noise (their spread). Each simulation states its sample size
+and sets a random seed.
+
+## Naming parameters
+
+When an arrow's effect is a single slope, on Y's own scale or on a GLM's link scale, we name its
+coefficient after the arrow, cause first: `b_XY` is the effect of X on Y, in the same order as
+X → Y. A coefficient on the link scale is not the effect on Y's own scale, which is one more
+reason to get the true effect by intervening. Say which scale each parameter is on.
+
+For other shapes, write a small function named after the arrow, such as
+`f_XY <- function(x) ...`, with its parameters named by their role (`XY_peak` and `XY_width` for a
+∩ response). Y's line then calls `f_XY(X)`, so there is still one line per node.
+
+Many SEM texts and programs write path coefficients outcome first instead (Wright's
+p<sub>YX</sub>, or "Response, Predictor" in piecewiseSEM output).
+
+## Interactions
+
+A DAG can't show an interaction, and it doesn't need to. X → Y ← Z says only that Y depends on X
+and Z in some way, which includes the effect of X changing with Z, as in the regression
+`y ~ x * z`. When an interaction matters, write it in Y's equation or as "X × Z" beside Y in the
+DAG. Don't draw an arrow pointing at another arrow, because the result is no longer a DAG. We name
+an interaction coefficient after both causes and the outcome: `b_XZ_Y`.
+
+Interaction and confounding are different things. Z can change the effect of X without
+confounding it, confound it without changing it, or do both. A variable that only changes the
+effect isn't needed for an unbiased average effect, but you need it to estimate the effect for a
+particular group.
+
+With an interaction, X has no single effect. The average effect depends on how Z is distributed
+in the population we care about, so a simulation with an interaction says which population its
+true effect refers to. If Z both confounds and modifies the effect, a model without the
+interaction term can give a weighted average that isn't the population's average effect. Fitting
+the interaction and averaging the model's predictions over the population, as in the example
+below, gets it right.
+
+Our demonstrations of confounding and collider bias leave interactions out, so that each shows
+one problem.
+
+## Example
+
+A binary treatment X, a count outcome Y and a measured confounder Z:
+
+```{r sim-dag, echo = FALSE}
+dag_svg(
+  N(id = c("Z", "X", "Y"), label = c("Z", "X", "Y"),
+    x = c(280, 90, 470), y = c(40, 140, 140), type = "obs"),
+  N(from = c("Z", "Z", "X"), to = c("X", "Y", "Y")),
+  height = 175)
+```
+
+```{r sim-example}
+set.seed(1)
+n <- 1000
+Z <- rnorm(n)                                    # no parents: random
+X <- rbinom(n, 1, plogis(-0.5 + 1.2 * Z))        # Z -> X
+Y <- rpois(n, exp(0.5 + 0.4 * X + 0.6 * Z))      # X -> Y and Z -> Y, on the log scale
+
+# true average effect: set X to 1 and to 0, keeping the same Z
+truth <- mean(exp(0.5 + 0.4 * 1 + 0.6 * Z) - exp(0.5 + 0.4 * 0 + 0.6 * Z))
+
+# naive estimate: difference in mean Y between treated and untreated units
+naive <- mean(Y[X == 1]) - mean(Y[X == 0])
+
+# adjusted estimate: fit the model, then average its predictions with X set to 1 and to 0
+fit <- glm(Y ~ X + Z, family = poisson)
+adjusted <- mean(predict(fit, data.frame(X = 1, Z = Z), type = "response") -
+                 predict(fit, data.frame(X = 0, Z = Z), type = "response"))
+```
+
+On average, treatment truly adds `r round(truth, 2)` to the count Y. The naive
+difference in means, `r round(naive, 2)`, is more than twice that, because units with high Z are
+both more likely to be treated and have higher counts. Adjusting for Z gives `r round(adjusted, 2)`.
+Repeating the simulation many times would show whether the small gap left is bias or noise.
