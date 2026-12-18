@@ -95,6 +95,8 @@ Why DAGs are acyclic, and what to do about feedback.
 
 # Week 13: Synthesis: from DAG to study design {#week13}
 
-Choosing an approach for your own question.
+Guest lecture by Pierce Donovan (UNR Economics), about 90 minutes with discussion: his own
+application of the front-door criterion, in a development economics setting. Then: choosing an
+approach for your own question.
 
 *Lecture notes coming soon.*

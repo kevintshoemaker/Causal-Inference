@@ -12,6 +12,6 @@ Week,Date,Title,Topics,Exercise,Reading,Due
 10,Mar 30,Time series and dynamical systems.,Granger causality and convergent cross mapping: what does each test?,apply both to simulated predator–prey data.,Sugihara et al. 2012; Barraquand et al. 2021,**Revised DAG and peer review**
 11,Apr 6,Complexity and stability: cause or statistical artifact?,The diversity–stability debate.,structured debate.,Tilman et al. 1998; Doak et al. 1998,
 12,Apr 13,"Feedback, networks and systems thinking.","Why DAGs are acyclic, and what to do about feedback.",unroll a feedback loop through time.,M. Salmon 1978,
-13,Apr 20,Synthesis: from DAG to study design.,Choosing an approach for your own question.,draft an analysis plan for your DAG.,Siegel & Dee 2025,
+13,Apr 20,Synthesis: from DAG to study design.,"Guest lecture by Pierce Donovan (UNR Economics): a front-door identification strategy, applied in development economics. Choosing an approach for your own question.",draft an analysis plan for your DAG.,Siegel & Dee 2025,
 14,Apr 27,Project workshop.,,,None,
 15,May 4,Final presentations.,,,None,**Presentation**; write-up due finals week

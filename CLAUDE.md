@@ -16,7 +16,7 @@ Curriculog; the official name change was complete in MyNevada by 2026-12-02.
   "Weekly class materials"). Kevin and Todd hold all
   organizational and leadership responsibilities. **Kevin develops the course materials** (Todd
   said on or before 2026-12-12 that he is happy with this and will be much less involved in
-  development); check with Todd only about major syllabus changes. One guest lecture is pencilled in (Pierce Donovan,
+  development); check with Todd only about major syllabus changes. One guest lecture is confirmed (Pierce Donovan,
   Week 13; see "Related course: ECON 741").
 - **Connor Ball** (UNR Anthropology PhD student) drafted syllabus v1 but is **simply a student
   participant**. He has no organizer, instructor or grading role. Don't list him as an organizer or
@@ -487,13 +487,17 @@ Full notes, his syllabus PDF and a draft reply are in `planning/2026-12-02_econ7
   is reading it to judge the fit (Week 3 or Week 5, or suggested readings). Citation unverified.
 - The planning notes also list environmental applied papers from his syllabus that could serve as
   Week 7 examples.
-- **Guest lecture: pencilled in for Week 13, Tuesday April 20, 2027** (Synthesis: from DAG to study
-  design). **Tentative: Pierce has agreed to lecture but has not yet confirmed the date** (Kevin
-  proposed it on 2026-12-12 and will say when Pierce confirms). He would focus on "identifying
-  variation" (or "potential outcomes") and asked for late in the semester, when he can assume more
-  background. Until he confirms, the syllabus stays unchanged. Once confirmed,
-  add him to the Week 13 row of `docs/schedule.csv` (then rebuild the site and PDF), update the Week 13 entry in
-  `docs/lectures.Rmd`, and decide whether the vultures paper becomes that week's reading.
+- **Guest lecture: confirmed for Week 13, Tuesday April 20, 2027** (Pierce's email, 2026-12-17;
+  Synthesis: from DAG to study design). Pierce will give a talk on his own application of the
+  front-door criterion, in a development economics setting, planned for about 90 minutes
+  including discussion and a plug for ECON 741. That leaves about 30 minutes of the meeting.
+  Added to the Week 13 row of `docs/schedule.csv` and the Week 13 entry in `docs/lectures.Rmd`
+  on 2026-12-17; the exercise and the Siegel & Dee reading were left in place for Kevin to decide.
+  - He will send a new draft of the paper over winter break; then decide whether it becomes the
+    Week 13 reading (a working paper may not be public: post it on WebCampus, not the website,
+    unless he says otherwise). The vultures paper is no longer the likely reading.
+  - Students need the front-door criterion before his talk. As of 2026-12-17 no week of the
+    schedule names it (Week 5 covers the back-door criterion); Kevin to decide where it goes.
 - Pierce can make exceptions to the ECON 741 prerequisite for our students.
 - Papers he recommended, **not yet adopted**: Frank & Sudarshan 2024 (vulture collapse in India and
   human mortality; diff-in-diff) and Assunção, Gandour & Rocha 2023 (Amazon deforestation
